@@ -38,6 +38,6 @@ public sealed class Graphic
     [ForeignKey(nameof(LicenseId))]
     public License License { get; set; } = null!;
 
-    [InverseProperty(nameof(PatchGraphic.Graphic))]
-    public ICollection<PatchGraphic> JMdictPatches { get; init; } = [];
+    [InverseProperty(nameof(JMdictPatchGraphic.Graphic))]
+    public ICollection<JMdictPatchGraphic> JMdictPatches { get; init; } = [];
 }

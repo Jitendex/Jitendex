@@ -27,12 +27,12 @@ public sealed class User
     public required int Id { get; init; }
     public required string Name { get; init; }
 
-    [InverseProperty(nameof(Patch.Author))]
-    public ICollection<Patch> AuthoredJMdictPatches { get; init; } = [];
+    [InverseProperty(nameof(JMdictPatch.Author))]
+    public ICollection<JMdictPatch> AuthoredJMdictPatches { get; init; } = [];
 
-    [InverseProperty(nameof(PatchApproval.Approver))]
-    public ICollection<PatchApproval> ApprovedJMdictPatches { get; init; } = [];
+    [InverseProperty(nameof(JMdictPatchApproval.Approver))]
+    public ICollection<JMdictPatchApproval> ApprovedJMdictPatches { get; init; } = [];
 
-    [InverseProperty(nameof(PatchRecall.Recaller))]
-    public ICollection<PatchRecall> RecalledJMdictPatches { get; init; } = [];
+    [InverseProperty(nameof(JMdictPatchRecall.Recaller))]
+    public ICollection<JMdictPatchRecall> RecalledJMdictPatches { get; init; } = [];
 }

@@ -36,10 +36,10 @@ public class HomeContext() : SqliteContext(DatabaseFile.Home)
     #endregion
 
     #region JMdict
-    public DbSet<Patch> JMdictPatches { get; set; } = null!;
-    public DbSet<PatchGraphic> JMdictPatchGraphics { get; set; } = null!;
-    public DbSet<PatchApproval> JMdictPatchApprovals { get; set; } = null!;
-    public DbSet<PatchRecall> JMdictPatchRecalls { get; set; } = null!;
+    public DbSet<JMdictPatch> JMdictPatches { get; set; } = null!;
+    public DbSet<JMdictPatchGraphic> JMdictPatchGraphics { get; set; } = null!;
+    public DbSet<JMdictPatchApproval> JMdictPatchApprovals { get; set; } = null!;
+    public DbSet<JMdictPatchRecall> JMdictPatchRecalls { get; set; } = null!;
     public DbSet<TrademarkGloss> TrademarkGlosses { get; set; } = null!;
     #endregion
 

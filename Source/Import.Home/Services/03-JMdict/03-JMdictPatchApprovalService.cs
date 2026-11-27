@@ -71,7 +71,7 @@ internal sealed class JMdictPatchApprovalService
     }
 
     private const string TsvHeader
-        = $"# {nameof(PatchApproval.CreatedAt)}\t{nameof(PatchApproval.ApproverId)}\t{nameof(PatchApproval.PatchId)}";
+        = $"# {nameof(JMdictPatchApproval.CreatedAt)}\t{nameof(JMdictPatchApproval.ApproverId)}\t{nameof(JMdictPatchApproval.PatchId)}";
 
     private string GetTsvFilePath()
         => Path.Join

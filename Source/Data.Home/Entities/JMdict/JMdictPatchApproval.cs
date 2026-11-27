@@ -1,7 +1,7 @@
 // Copyright (c) Stephen Kraus
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
-// This file, PatchRecall.cs, is part of Jitendex.
+// This file, JMdictPatchApproval.cs, is part of Jitendex.
 //
 // Jitendex is free software: you can redistribute it and/or modify it under the terms of
 // the GNU Affero General Public License as published by the Free Software Foundation,
@@ -20,17 +20,17 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Jitendex.Data.Home.Entities.JMdict;
 
-[Table(nameof(PatchRecall))]
-[PrimaryKey(nameof(PatchId), nameof(RecallerId), nameof(CreatedAt))]
-public sealed class PatchRecall
+[Table(nameof(JMdictPatchApproval))]
+[PrimaryKey(nameof(PatchId), nameof(ApproverId), nameof(CreatedAt))]
+public sealed class JMdictPatchApproval
 {
     public required int PatchId { get; init; }
-    public required int RecallerId { get; init; }
+    public required int ApproverId { get; init; }
     public required DateTime CreatedAt { get; init; }
 
     [ForeignKey(nameof(PatchId))]
-    public Patch Patch { get; init; } = null!;
+    public JMdictPatch Patch { get; init; } = null!;
 
-    [ForeignKey(nameof(RecallerId))]
-    public User Recaller { get; init; } = null!;
+    [ForeignKey(nameof(ApproverId))]
+    public User Approver { get; init; } = null!;
 }

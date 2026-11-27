@@ -22,17 +22,17 @@ namespace Jitendex.Import.Home.Tables.JMdict;
 
 internal sealed class JMdictPatchRevisionTable : Table<JMdictPatchRevisionRow>
 {
-    protected override string Name { get; } = nameof(PatchRevision);
+    protected override string Name { get; } = nameof(JMdictPatchRevision);
 
     protected override ImmutableArray<string> ColumnNames { get; } =
     [
-        nameof(PatchRevision.PatchId),
-        nameof(PatchRevision.JsonDiff),
+        nameof(JMdictPatchRevision.PatchId),
+        nameof(JMdictPatchRevision.JsonDiff),
     ];
 
     protected override ImmutableArray<string> KeyColNames { get; } =
     [
-        nameof(PatchRevision.PatchId)
+        nameof(JMdictPatchRevision.PatchId)
     ];
 
     protected override object?[] ParameterValues(JMdictPatchRevisionRow row) =>

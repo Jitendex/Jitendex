@@ -32,7 +32,7 @@ internal sealed class PatchRebaser(HomeContext context)
 
         var comment = $"Rebasing patch #{patchData.Id} onto new sequence version from date {newDate:yyyy-MM-dd}.";
 
-        var patch = new Patch()
+        var patch = new JMdictPatch()
         {
             Id = default,
             SequenceId = patchData.SequenceId,

@@ -1,7 +1,7 @@
 // Copyright (c) Stephen Kraus
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
-// This file, Patch.cs, is part of Jitendex.
+// This file, JMdictPatch.cs, is part of Jitendex.
 //
 // Jitendex is free software: you can redistribute it and/or modify it under the terms of
 // the GNU Affero General Public License as published by the Free Software Foundation,
@@ -20,9 +20,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Jitendex.Data.Home.Entities.JMdict;
 
-[Table(nameof(Patch))]
+[Table(nameof(JMdictPatch))]
 [PrimaryKey(nameof(Id))]
-public sealed class Patch
+public sealed class JMdictPatch
 {
     public required int Id { get; init; }
     public required int SequenceId { get; init; }
@@ -36,17 +36,17 @@ public sealed class Patch
     public User Author { get; init; } = null!;
 
     [ForeignKey(nameof(PreviousPatchId))]
-    public Patch? PreviousPatch { get; init; }
+    public JMdictPatch? PreviousPatch { get; init; }
 
-    [InverseProperty(nameof(PatchRevision.Patch))]
-    public PatchRevision? Revision { get; set; }
+    [InverseProperty(nameof(JMdictPatchRevision.Patch))]
+    public JMdictPatchRevision? Revision { get; set; }
 
-    [InverseProperty(nameof(PatchGraphic.Patch))]
-    public List<PatchGraphic> Graphics { get; init; } = [];
+    [InverseProperty(nameof(JMdictPatchGraphic.Patch))]
+    public List<JMdictPatchGraphic> Graphics { get; init; } = [];
 
-    [InverseProperty(nameof(PatchApproval.Patch))]
-    public ICollection<PatchApproval> Approvals { get; init; } = [];
+    [InverseProperty(nameof(JMdictPatchApproval.Patch))]
+    public ICollection<JMdictPatchApproval> Approvals { get; init; } = [];
 
-    [InverseProperty(nameof(PatchRecall.Patch))]
-    public ICollection<PatchRecall> Recalls { get; init; } = [];
+    [InverseProperty(nameof(JMdictPatchRecall.Patch))]
+    public ICollection<JMdictPatchRecall> Recalls { get; init; } = [];
 }

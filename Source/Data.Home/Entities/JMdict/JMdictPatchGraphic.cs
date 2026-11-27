@@ -1,7 +1,7 @@
 // Copyright (c) Stephen Kraus
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
-// This file, PatchApproval.cs, is part of Jitendex.
+// This file, JMdictPatchGraphic.cs, is part of Jitendex.
 //
 // Jitendex is free software: you can redistribute it and/or modify it under the terms of
 // the GNU Affero General Public License as published by the Free Software Foundation,
@@ -15,22 +15,31 @@
 // If not, see <https://www.gnu.org/licenses/>.
 
 using System.ComponentModel.DataAnnotations.Schema;
-using Jitendex.Data.Home.Entities.Attribution;
+using Jitendex.Data.Home.Entities.Imagery;
 using Microsoft.EntityFrameworkCore;
 
 namespace Jitendex.Data.Home.Entities.JMdict;
 
-[Table(nameof(PatchApproval))]
-[PrimaryKey(nameof(PatchId), nameof(ApproverId), nameof(CreatedAt))]
-public sealed class PatchApproval
+[Table(nameof(JMdictPatchGraphic))]
+[PrimaryKey(nameof(PatchId), nameof(Order))]
+public sealed class JMdictPatchGraphic
 {
     public required int PatchId { get; init; }
-    public required int ApproverId { get; init; }
-    public required DateTime CreatedAt { get; init; }
+    public required int Order { get; init; }
+
+    public required PatchGraphicOperation Operation { get; set; }
+    public required int SenseOrder { get; set; }
+    public required int GraphicId { get; set; }
 
     [ForeignKey(nameof(PatchId))]
-    public Patch Patch { get; init; } = null!;
+    public JMdictPatch Patch { get; init; } = null!;
 
-    [ForeignKey(nameof(ApproverId))]
-    public User Approver { get; init; } = null!;
+    [ForeignKey(nameof(GraphicId))]
+    public Graphic Graphic { get; set; } = null!;
+}
+
+public enum PatchGraphicOperation
+{
+    Add,
+    Remove,
 }

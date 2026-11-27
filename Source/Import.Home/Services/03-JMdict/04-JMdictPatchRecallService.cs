@@ -71,7 +71,7 @@ internal sealed class JMdictPatchRecallService
     }
 
     private const string TsvHeader
-        = $"# {nameof(PatchRecall.CreatedAt)}\t{nameof(PatchRecall.RecallerId)}\t{nameof(PatchRecall.PatchId)}";
+        = $"# {nameof(JMdictPatchRecall.CreatedAt)}\t{nameof(JMdictPatchRecall.RecallerId)}\t{nameof(JMdictPatchRecall.PatchId)}";
 
     private string GetTsvFilePath()
         => Path.Join

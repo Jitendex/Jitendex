@@ -22,21 +22,21 @@ namespace Jitendex.Import.Home.Tables.JMdict;
 
 internal sealed class JMdictPatchGraphicTable : Table<JMdictPatchGraphicRow>
 {
-    protected override string Name { get; } = nameof(PatchGraphic);
+    protected override string Name { get; } = nameof(JMdictPatchGraphic);
 
     protected override ImmutableArray<string> ColumnNames { get; } =
     [
-        nameof(PatchGraphic.PatchId),
-        nameof(PatchGraphic.Order),
-        nameof(PatchGraphic.Operation),
-        nameof(PatchGraphic.SenseOrder),
-        nameof(PatchGraphic.GraphicId),
+        nameof(JMdictPatchGraphic.PatchId),
+        nameof(JMdictPatchGraphic.Order),
+        nameof(JMdictPatchGraphic.Operation),
+        nameof(JMdictPatchGraphic.SenseOrder),
+        nameof(JMdictPatchGraphic.GraphicId),
     ];
 
     protected override ImmutableArray<string> KeyColNames { get; } =
     [
-        nameof(PatchGraphic.PatchId),
-        nameof(PatchGraphic.Order),
+        nameof(JMdictPatchGraphic.PatchId),
+        nameof(JMdictPatchGraphic.Order),
     ];
 
     protected override object?[] ParameterValues(JMdictPatchGraphicRow row) =>
