@@ -28,6 +28,7 @@
     <Project Path="Source/Import.Tatoeba/Jitendex.Import.Tatoeba.csproj" />
   </Folder>
   <Folder Name="/Process/">
+    <Project Path="Source/Process.Patching/Jitendex.Process.Patching.csproj" />
     <Project Path="Source/Process.JMdict/Jitendex.Process.JMdict.csproj" />
     <Project Path="Source/Process.Tatoeba/Jitendex.Process.Tatoeba.csproj" />
     <Project Path="Source/Process.Base/Jitendex.Process.Base.csproj" />
