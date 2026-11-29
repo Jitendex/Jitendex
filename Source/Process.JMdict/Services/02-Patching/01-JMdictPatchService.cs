@@ -37,9 +37,7 @@ internal class JMdictPatchService
 {
     protected override JMdictPatchData? GetNormalizedPatch(ImmutableArray<JMdictPatchData> patches, RevisionData<SequenceDto> revisionData)
     {
-        var patchedSenseCount = revisionData.PatchedSequence.Entry?.Senses.Count ?? 0;
-
-        if (graphicsSquasher.SquashGraphics(patches, patchedSenseCount) is not {} graphics)
+        if (graphicsSquasher.SquashGraphics(patches, revisionData) is not {} graphics)
             return null;
 
         var finalPatch = patches[^1];

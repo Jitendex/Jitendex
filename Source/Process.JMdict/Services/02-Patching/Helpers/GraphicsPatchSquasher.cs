@@ -15,6 +15,8 @@
 // If not, see <https://www.gnu.org/licenses/>.
 
 using Jitendex.Data.Home.Entities.JMdict;
+using Jitendex.Dto.JMdict;
+using Jitendex.Process.Patching;
 using Microsoft.Extensions.Logging;
 
 namespace Jitendex.Process.JMdict.Services.Patching.Helpers;
@@ -24,7 +26,7 @@ internal sealed partial class GraphicsPatchSquasher(ILogger<GraphicsPatchSquashe
     private const string ErrorMessage =
         $"Enum type {nameof(PatchGraphicOperation)} is only expected to have {nameof(PatchGraphicOperation.Add)} and {nameof(PatchGraphicOperation.Remove)} operations.";
 
-    public ImmutableArray<GraphicData>? SquashGraphics(ImmutableArray<JMdictPatchData> patches, int senseCount)
+    public ImmutableArray<GraphicData>? SquashGraphics(ImmutableArray<JMdictPatchData> patches, RevisionData<SequenceDto> revisionData)
     {
         var senseToGraphicIds = new Dictionary<int, List<int>>();
         var count = 0;
@@ -54,6 +56,7 @@ internal sealed partial class GraphicsPatchSquasher(ILogger<GraphicsPatchSquashe
             }
         }
 
+        var senseCount = revisionData.PatchedSequence.Entry?.Senses.Count ?? 0;
         var graphics = ImmutableArray.CreateBuilder<GraphicData>(count);
 
         foreach (var (senseOrder, graphicIds) in senseToGraphicIds)
