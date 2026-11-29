@@ -74,6 +74,7 @@ internal static class ServiceProvider
             .AddTransient<JMdictPatchRebaser>()
             .AddTransient<JMdictPatchStacker>()
             .AddTransient<JMdictPatchStackSquasher>()
+            .AddTransient<GraphicsPatchSquasher>()
             // Services
             .AddTransient<JMdictPatchService>()
             .AddTransient<TrademarkService>();

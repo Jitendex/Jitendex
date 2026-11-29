@@ -6,7 +6,6 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Microsoft.AspNetCore.JsonPatch.SystemTextJson" Version="10.0.10" />
     <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.10" />
   </ItemGroup>
   <ItemGroup>
@@ -14,8 +13,8 @@
     <ProjectReference Include="..\Data\Jitendex.Data.csproj" />
     <ProjectReference Include="..\Data.Home\Jitendex.Data.Home.csproj" />
     <ProjectReference Include="..\Data.JMdict\Jitendex.Data.JMdict.csproj" />
+    <ProjectReference Include="..\Process.Patching\Jitendex.Process.Patching.csproj" />
     <ProjectReference Include="..\..\Libraries\JapaneseTextUtils\Jitendex.JapaneseTextUtils\Jitendex.JapaneseTextUtils.csproj" />
-    <ProjectReference Include="..\..\Libraries\MinimalJsonDiff\Jitendex.MinimalJsonDiff\Jitendex.MinimalJsonDiff.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="System.Collections.Immutable" />

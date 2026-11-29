@@ -19,26 +19,33 @@ using Jitendex.Data.Home.Entities.Attribution;
 
 namespace Jitendex.Process.Patching;
 
-public abstract class PatchRebaser<TPatchData>(HomeContext context) where TPatchData : class, IPatchData
+public abstract class PatchRebaser<TPatchData> where TPatchData : class, IPatchData
 {
+    private readonly HomeContext _context;
+
+    protected PatchRebaser(HomeContext context)
+    {
+        _context = context;
+    }
+
     public void Write(TPatchData patchData, DateOnly newDate)
     {
         var author = GetAutomatedUser();
 
-        if (QueryAnyExistingPatches(context, patchData.SequenceId, newDate, author.Id))
+        if (QueryAnyExistingPatches(patchData.SequenceId, newDate, author.Id))
             return;
 
         var comment = $"Rebasing patch #{patchData.Id} onto new sequence version from date {newDate:yyyy-MM-dd}.";
 
         CreateAndAddNewPatch(patchData, newDate, author, comment);
-        context.SaveChanges();
+        _context.SaveChanges();
     }
 
     private User GetAutomatedUser()
     {
         const string userName = "PatchRebaser";
 
-        var user = context.Users
+        var user = _context.Users
             .Where(static u => u.Name == userName)
             .FirstOrDefault();
 
@@ -51,11 +58,11 @@ public abstract class PatchRebaser<TPatchData>(HomeContext context) where TPatch
             Name = userName,
         };
 
-        context.Users.Add(user);
+        _context.Users.Add(user);
 
         return user;
     }
 
-    protected abstract Func<HomeContext, int, DateOnly, int, bool> QueryAnyExistingPatches { get; }
+    protected abstract bool QueryAnyExistingPatches(int sequenceId, DateOnly sequenceDate, int authorId);
     protected abstract void CreateAndAddNewPatch(TPatchData patchData, DateOnly newDate, User author, string comment);
 }

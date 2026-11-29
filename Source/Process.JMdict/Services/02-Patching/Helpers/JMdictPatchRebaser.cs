@@ -17,21 +17,34 @@
 using Jitendex.Data.Home;
 using Jitendex.Data.Home.Entities.Attribution;
 using Jitendex.Data.Home.Entities.JMdict;
+using Jitendex.Process.Patching;
 using Microsoft.EntityFrameworkCore;
 
 namespace Jitendex.Process.JMdict.Services.Patching.Helpers;
 
-internal sealed class JMdictPatchRebaser(HomeContext context)
+internal sealed class JMdictPatchRebaser : PatchRebaser<JMdictPatchData>
 {
-    public void Write(JMdictPatchData patchData, DateOnly newDate)
+    private readonly HomeContext _context;
+
+    public JMdictPatchRebaser(HomeContext context) : base(context)
     {
-        var author = GetAutomatedUser();
+        _context = context;
+    }
 
-        if (QueryAnyExistingPatches(context, patchData.SequenceId, newDate, author.Id))
-            return;
+    protected override bool QueryAnyExistingPatches(int sequenceId, DateOnly sequenceDate, int authorId)
+        => AnyExistingPatchesQuery(_context, sequenceId, sequenceDate, authorId);
 
-        var comment = $"Rebasing patch #{patchData.Id} onto new sequence version from date {newDate:yyyy-MM-dd}.";
+    private static readonly Func<HomeContext, int, DateOnly, int, bool> AnyExistingPatchesQuery
+        = EF.CompileQuery(
+            static (HomeContext ctx, int sequenceId, DateOnly sequenceDate, int authorId) =>
+                ctx.JMdictPatches
+                    .Where(p => p.SequenceId == sequenceId)
+                    .Where(p => p.SequenceDate == sequenceDate)
+                    .Where(p => p.AuthorId == authorId)
+                    .Any());
 
+    protected override void CreateAndAddNewPatch(JMdictPatchData patchData, DateOnly newDate, User author, string comment)
+    {
         var patch = new JMdictPatch()
         {
             Id = default,
@@ -46,7 +59,7 @@ internal sealed class JMdictPatchRebaser(HomeContext context)
 
         if (patchData.Revision is not null)
         {
-            patch.Revision = new()
+            patch.Revision = new JMdictPatchRevision()
             {
                 PatchId = patch.Id,
                 JsonDiff = patchData.Revision,
@@ -57,7 +70,7 @@ internal sealed class JMdictPatchRebaser(HomeContext context)
         int i = 0;
         foreach (var graphic in patchData.Graphics)
         {
-            patch.Graphics.Add(new()
+            patch.Graphics.Add(new JMdictPatchGraphic()
             {
                 PatchId = patch.Id,
                 Order = i++,
@@ -68,38 +81,6 @@ internal sealed class JMdictPatchRebaser(HomeContext context)
             });
         }
 
-        context.JMdictPatches.Add(patch);
-        context.SaveChanges();
+        _context.JMdictPatches.Add(patch);
     }
-
-    private User GetAutomatedUser()
-    {
-        const string userName = "PatchRebaser";
-
-        var user = context.Users
-            .Where(static u => u.Name == userName)
-            .FirstOrDefault();
-
-        if (user is not null)
-            return user;
-
-        user = new User()
-        {
-            Id = default,
-            Name = userName,
-        };
-
-        context.Users.Add(user);
-
-        return user;
-    }
-
-    private static readonly Func<HomeContext, int, DateOnly, int, bool> QueryAnyExistingPatches
-        = EF.CompileQuery(
-            static (HomeContext ctx, int sequenceId, DateOnly sequenceDate, int authorId) =>
-                ctx.JMdictPatches
-                    .Where(p => p.SequenceId == sequenceId)
-                    .Where(p => p.SequenceDate == sequenceDate)
-                    .Where(p => p.AuthorId == authorId)
-                    .Any());
 }

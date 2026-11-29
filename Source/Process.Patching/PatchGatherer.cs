@@ -14,26 +14,24 @@
 // You should have received a copy of the GNU Affero General Public License along with Jitendex.
 // If not, see <https://www.gnu.org/licenses/>.
 
-using Jitendex.Data.Home;
-
 namespace Jitendex.Process.Patching;
 
-public abstract class PatchGatherer<TPatchData>(HomeContext context) where TPatchData : class, IPatchData
+public abstract class PatchGatherer<TPatchData> where TPatchData : class, IPatchData
 {
     public IEnumerable<ImmutableArray<TPatchData>> EnumeratePatchSequences()
     {
-        var approvals = QueryApprovalData(context);
+        var approvals = QueryApprovalData();
         var seenSequenceIds = new HashSet<int>();
 
         foreach (var approval in approvals)
         {
-            var patch = QueryPatch(context, approval.PatchId);
+            var patch = QueryPatch(approval.PatchId);
             var sequenceId = patch.SequenceId;
 
             if (!seenSequenceIds.Add(sequenceId))
                 continue;
 
-            var recalledAt = QueryLatestRecall(context, approval.PatchId);
+            var recalledAt = QueryLatestRecall(approval.PatchId);
             if (recalledAt.HasValue && approval.CreatedAt <= recalledAt.Value)
                 continue;
 
@@ -42,7 +40,7 @@ public abstract class PatchGatherer<TPatchData>(HomeContext context) where TPatc
             {
                 stack.Push(patch);
                 patch = patch.PreviousPatchId.HasValue
-                    ? QueryPatch(context, patch.PreviousPatchId.Value)
+                    ? QueryPatch(patch.PreviousPatchId.Value)
                     : null;
             }
 
@@ -60,7 +58,7 @@ public abstract class PatchGatherer<TPatchData>(HomeContext context) where TPatc
 
     protected readonly record struct ApprovalData(int PatchId, DateTime CreatedAt);
 
-    protected abstract Func<HomeContext, int, TPatchData> QueryPatch { get; }
-    protected abstract Func<HomeContext, int, DateTime?> QueryLatestRecall { get; }
-    protected abstract Func<HomeContext, IQueryable<ApprovalData>> QueryApprovalData { get; }
+    protected abstract IEnumerable<ApprovalData> QueryApprovalData();
+    protected abstract TPatchData QueryPatch(int patchId);
+    protected abstract DateTime? QueryLatestRecall(int patchId);
 }

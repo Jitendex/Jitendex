@@ -15,41 +15,23 @@
 // If not, see <https://www.gnu.org/licenses/>.
 
 using Jitendex.Data.JMdict;
+using Jitendex.Process.Patching;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
 namespace Jitendex.Process.JMdict.Services.Patching.Helpers;
 
-internal sealed partial class JMdictPatchDateChecker
+internal sealed class JMdictPatchDateChecker
 (
     ILogger<JMdictPatchDateChecker> logger,
     JMdictContext context
 )
+    : PatchDateChecker(logger)
 {
-    /// <summary>
-    /// Check to see if the sequence date targeted by a patch is equal to the latest revision date in the database.
-    /// </summary>
-    /// <returns>The new sequence date if the patch date is outdated. Otherwise, null.</returns>
-    public DateOnly? CheckPatchDate(JMdictPatchData patch)
-    {
-        if (QueryLatestRevisionDate(context, patch.SequenceId) is not SequenceDates dates)
-        {
-            LogMissingSequence(patch.Id, patch.SequenceId);
-            return null;
-        }
+    protected override SequenceDates? QueryLatestRevisionDate(int sequenceId)
+        => LatestRevisionDateQuery(context, sequenceId);
 
-        var sequenceDate = dates.GetLatest();
-
-        if (!sequenceDate.Equals(patch.Date))
-        {
-            LogOutdatedPatch(patch.Id, patch.SequenceId, patch.Date, sequenceDate);
-            return sequenceDate;
-        }
-
-        return null;
-    }
-
-    private static readonly Func<JMdictContext, int, SequenceDates?> QueryLatestRevisionDate
+    private static readonly Func<JMdictContext, int, SequenceDates?> LatestRevisionDateQuery
         = EF.CompileQuery(
             static (JMdictContext ctx, int sequenceId) =>
                 ctx.Sequences
@@ -63,18 +45,4 @@ internal sealed partial class JMdictPatchDateChecker
                             .ToArray()
                     ))
                     .FirstOrDefault());
-
-    private sealed record SequenceDates(DateOnly OriginalDate, DateOnly[] RevisionDates)
-    {
-        public DateOnly GetLatest()
-            => RevisionDates.Any() ? RevisionDates.Max() : OriginalDate;
-    }
-
-    [LoggerMessage(LogLevel.Warning,
-    "Patch ID {PatchId} targets for sequence #{SeqId}, which does not exist in the database.")]
-    partial void LogMissingSequence(int patchId, int seqId);
-
-    [LoggerMessage(LogLevel.Warning,
-    "Patch ID {PatchId} for sequence #{SeqId} targets file version {PatchDate}, but the the current version is {SeqDate}")]
-    partial void LogOutdatedPatch(int patchId, int seqId, DateOnly patchDate, DateOnly seqDate);
 }

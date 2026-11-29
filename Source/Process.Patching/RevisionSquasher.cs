@@ -29,7 +29,7 @@ public abstract partial class RevisionSquasher<TPatchData, TSequenceDto>
     where TPatchData : class, IPatchData
     where TSequenceDto : class
 {
-    public byte[]? SquashRevisions(ImmutableArray<TPatchData> patches)
+    public RevisionData<TSequenceDto>? SquashRevisions(ImmutableArray<TPatchData> patches)
     {
         var sequenceId = patches[0].SequenceId;
         var originalSequence = LoadSequence(sequenceId);
@@ -41,7 +41,12 @@ public abstract partial class RevisionSquasher<TPatchData, TSequenceDto>
                 return null;
         }
 
-        return JsonDiffer.DiffToUtf8Bytes(originalSequence, patchedSequence, JsonSerializerOptions);
+        return new RevisionData<TSequenceDto>()
+        {
+            OriginalSequence = originalSequence,
+            PatchedSequence = patchedSequence,
+            RevisionBytes = JsonDiffer.DiffToUtf8Bytes(originalSequence, patchedSequence, JsonSerializerOptions),
+        };
     }
 
     protected abstract TSequenceDto LoadSequence(int sequenceId);

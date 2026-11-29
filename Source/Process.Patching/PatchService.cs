@@ -37,23 +37,26 @@ public abstract class PatchService<TPatchData, TSequenceDto>
                 throw new InvalidOperationException(emptyPatchesErrorMessage);
 
             // Do this even if there's only one patch, because it also validates the patch.
-            if (revisionSquasher.SquashRevisions(patches) is not byte[] revision)
+            if (revisionSquasher.SquashRevisions(patches) is not RevisionData<TSequenceDto> revisionData)
                 continue;
 
-            if (GetNormalizedPatch(patches, revision) is not TPatchData normalizedPatch)
+            if (GetNormalizedPatch(patches, revisionData) is not TPatchData normalizedPatch)
                 continue;
 
             // Check if patch is outdated and needs to be reapproved.
-            if (dateChecker.CheckPatchDate(patches[0]) is DateOnly newPatchDate)
+            if (dateChecker.CheckPatchDate(patches[^1]) is DateOnly newPatchDate)
             {
                 patchRebaser.Write(normalizedPatch, newPatchDate);
                 continue;
             }
 
-            WritePatch(normalizedPatch);
+            WritePatch(normalizedPatch, revisionData);
         }
+
+        SaveChanges();
     }
 
-    protected abstract TPatchData? GetNormalizedPatch(ImmutableArray<TPatchData> patches, byte[] revision);
-    protected abstract void WritePatch(TPatchData patch);
+    protected abstract TPatchData? GetNormalizedPatch(ImmutableArray<TPatchData> patches, RevisionData<TSequenceDto> revisionData);
+    protected abstract void WritePatch(TPatchData patch, RevisionData<TSequenceDto> revisionData);
+    protected abstract void SaveChanges();
 }

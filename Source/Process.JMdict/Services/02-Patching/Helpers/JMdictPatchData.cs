@@ -15,6 +15,7 @@
 // If not, see <https://www.gnu.org/licenses/>.
 
 using Jitendex.Data.Home.Entities.JMdict;
+using Jitendex.Process.Patching;
 
 namespace Jitendex.Process.JMdict.Services.Patching.Helpers;
 
@@ -25,8 +26,8 @@ internal sealed record JMdictPatchData
     DateOnly Date,
     int? PreviousPatchId,
     byte[]? Revision,
-    List<GraphicData> Graphics
-);
+    ImmutableArray<GraphicData> Graphics
+) : IPatchData;
 
 internal sealed record GraphicData
 (

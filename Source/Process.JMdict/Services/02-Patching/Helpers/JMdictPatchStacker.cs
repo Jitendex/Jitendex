@@ -15,50 +15,34 @@
 // If not, see <https://www.gnu.org/licenses/>.
 
 using Jitendex.Data.Home;
+using Jitendex.Process.Patching;
 using Microsoft.EntityFrameworkCore;
 
 namespace Jitendex.Process.JMdict.Services.Patching.Helpers;
 
-internal sealed class JMdictPatchStacker(HomeContext context)
+internal sealed class JMdictPatchStacker(HomeContext context) : PatchGatherer<JMdictPatchData>
 {
-    public IEnumerable<Stack<JMdictPatchData>> EnumeratePatchStacks()
-    {
-        var approvals = context.JMdictPatchApprovals
-            .OrderByDescending(static a => a.CreatedAt)
-            .Select(static a => new
-            {
-                a.PatchId,
-                a.CreatedAt,
-            });
+    protected override IEnumerable<ApprovalData> QueryApprovalData()
+        => ApprovalsQuery(context);
 
-        var seenSequenceIds = new HashSet<int>();
+    protected override JMdictPatchData QueryPatch(int patchId)
+        => PatchQuery(context, patchId);
 
-        foreach (var approval in approvals)
-        {
-            var patch = QueryPatch(context, approval.PatchId);
-            var sequenceId = patch.SequenceId;
+    protected override DateTime? QueryLatestRecall(int patchId)
+        => LatestRecallQuery(context, patchId);
 
-            if (!seenSequenceIds.Add(sequenceId))
-                continue;
+    private static readonly Func<HomeContext, IEnumerable<ApprovalData>> ApprovalsQuery
+        = EF.CompileQuery(
+            static (HomeContext ctx) =>
+                ctx.JMdictPatchApprovals
+                    .OrderByDescending(static a => a.CreatedAt)
+                    .Select(static a => new ApprovalData
+                    (
+                        a.PatchId,
+                        a.CreatedAt
+                    )));
 
-            var recalledAt = QueryLatestRecall(context, approval.PatchId);
-            if (recalledAt.HasValue && approval.CreatedAt <= recalledAt.Value)
-                continue;
-
-            var stack = new Stack<JMdictPatchData>();
-            while (patch is not null)
-            {
-                stack.Push(patch);
-                patch = patch.PreviousPatchId.HasValue
-                    ? QueryPatch(context, patch.PreviousPatchId.Value)
-                    : null;
-            }
-
-            yield return stack;
-        }
-    }
-
-    private static readonly Func<HomeContext, int, JMdictPatchData> QueryPatch
+    private static readonly Func<HomeContext, int, JMdictPatchData> PatchQuery
         = EF.CompileQuery(
             static (HomeContext ctx, int patchId) =>
                 ctx.JMdictPatches
@@ -76,11 +60,11 @@ internal sealed class JMdictPatchStacker(HomeContext context)
                         Graphics: p.Graphics
                             .OrderBy(static g => g.Order)
                             .Select(static g => new GraphicData(g.Operation, g.SenseOrder, g.GraphicId))
-                            .ToList()
+                            .ToImmutableArray()
                     ))
                     .First());
 
-    private static readonly Func<HomeContext, int, DateTime?> QueryLatestRecall
+    private static readonly Func<HomeContext, int, DateTime?> LatestRecallQuery
         = EF.CompileQuery(
             static (HomeContext ctx, int patchId) =>
                 ctx.JMdictPatchRecalls

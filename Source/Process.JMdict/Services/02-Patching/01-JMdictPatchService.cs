@@ -14,78 +14,63 @@
 // You should have received a copy of the GNU Affero General Public License along with Jitendex.
 // If not, see <https://www.gnu.org/licenses/>.
 
-using System.Text.Json;
 using Jitendex.Data.Home.Entities.JMdict;
 using Jitendex.Data.JMdict;
 using Jitendex.Data.JMdict.Mappers;
 using Jitendex.Dto.JMdict;
 using Jitendex.Process.JMdict.Services.Patching.Helpers;
-using Microsoft.AspNetCore.JsonPatch.SystemTextJson;
+using Jitendex.Process.Patching;
 using Microsoft.EntityFrameworkCore;
 
 namespace Jitendex.Process.JMdict.Services.Patching;
 
 internal class JMdictPatchService
 (
-    JMdictContext jmdictContext,
     JMdictForkContext forkContext,
     JMdictPatchDateChecker dateChecker,
     JMdictPatchStacker patchStacker,
     JMdictPatchStackSquasher stackSquasher,
+    GraphicsPatchSquasher graphicsSquasher,
     JMdictPatchRebaser patchRebaser
 )
+    : PatchService<JMdictPatchData, SequenceDto>(dateChecker, patchStacker, stackSquasher, patchRebaser)
 {
-    public void Write()
+    protected override JMdictPatchData? GetNormalizedPatch(ImmutableArray<JMdictPatchData> patches, RevisionData<SequenceDto> revisionData)
     {
-        foreach (var stack in patchStacker.EnumeratePatchStacks())
-        {
-            var newPatchDate = dateChecker.CheckPatchDate(stack.Peek());
+        var patchedSenseCount = revisionData.PatchedSequence.Entry?.Senses.Count ?? 0;
 
-            if (GetNormalizedPatch(stack) is not JMdictPatchData patch)
-                continue;
+        if (graphicsSquasher.SquashGraphics(patches, patchedSenseCount) is not {} graphics)
+            return null;
 
-            if (newPatchDate.HasValue)
-            {
-                // Patch is outdated and needs to be reapproved.
-                patchRebaser.Write(patch, newPatchDate.Value);
-                continue;
-            }
+        var finalPatch = patches[^1];
 
-            WriteRevision(patch);
-            WriteGraphics(patch);
-        }
+        return new JMdictPatchData
+        (
+            Id: finalPatch.Id,
+            SequenceId: finalPatch.SequenceId,
+            Date: finalPatch.Date,
+            PreviousPatchId: null,
+            Revision: revisionData.RevisionBytes is not []
+                ? revisionData.RevisionBytes
+                : null,
+            Graphics: graphics
+        );
+    }
 
+    protected override void WritePatch(JMdictPatchData patch, RevisionData<SequenceDto> revisionData)
+    {
+        WriteRevision(patch, revisionData);
+        WriteGraphics(patch);
+    }
+
+    protected override void SaveChanges()
+    {
         forkContext.SaveChanges();
     }
 
-    /// <summary>
-    /// Validate and squash the patch sequence into a single patch.
-    /// </summary>
-    private JMdictPatchData? GetNormalizedPatch(Stack<JMdictPatchData> stack)
+    private void WriteRevision(JMdictPatchData patch, RevisionData<SequenceDto> revisionData)
     {
-        const string emptyErrorMessage
-            = $"All collections enumerated by `{nameof(patchStacker)}` are expected to have at least one item.";
-
-        if (!stack.Any())
-            throw new InvalidOperationException(emptyErrorMessage);
-
-        // Squash even if there's only one patch, because this also validates the patch.
-        else if (stackSquasher.Squash(stack) is JMdictPatchData squashedPatch)
-            return squashedPatch;
-
-        else
-            return null;
-    }
-
-    private void WriteRevision(JMdictPatchData patch)
-    {
-        if (patch.Revision is null)
-            return;
-
-        var sequence = SequenceLoader.LoadSequence(jmdictContext, patch.SequenceId);
-        var patchDoc = JsonSerializer.Deserialize<JsonPatchDocument<SequenceDto>>(patch.Revision)!;
-        patchDoc.ApplyTo(sequence);
-
+        var sequence = revisionData.PatchedSequence;
         var patchedEntry = sequence.Entry?.ToEntry(patch.SequenceId);
 
         forkContext.Entries
