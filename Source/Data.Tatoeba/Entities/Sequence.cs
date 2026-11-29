@@ -16,6 +16,7 @@
 
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using Jitendex.Data.Tatoeba.ForkEntities;
 
 namespace Jitendex.Data.Tatoeba.Entities;
 
@@ -34,4 +35,11 @@ public sealed class Sequence
 
     [InverseProperty(nameof(Revision.Sequence))]
     public List<Revision> Revisions { get; init; } = [];
+
+    #region Fork Properties
+
+    [InverseProperty(nameof(Patch.Sequence))]
+    public List<Patch> Patches { get; init; } = [];
+
+    #endregion
 }

@@ -15,6 +15,7 @@
 // If not, see <https://www.gnu.org/licenses/>.
 
 using Jitendex.Data.Tatoeba.Entities;
+using Jitendex.Data.Tatoeba.ForkEntities;
 using Microsoft.EntityFrameworkCore;
 
 namespace Jitendex.Data.Tatoeba;
@@ -27,4 +28,6 @@ public sealed class TatoebaForkContext() : SqliteContext(DatabaseFile.TatoebaFor
     public DbSet<Segmentation> Segmentations { get; set; } = null!;
     public DbSet<Token> Tokens { get; set; } = null!;
     public DbSet<Revision> Revisions { get; set; } = null!;
+
+    public DbSet<Patch> Patches { get; set; } = null!;
 }

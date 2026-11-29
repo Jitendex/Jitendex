@@ -63,5 +63,8 @@ public class HomeContext() : SqliteContext(DatabaseFile.Home)
     public DbSet<ExampleFurigana> ExampleFurigana { get; set; } = null!;
     public DbSet<Token> Tokens { get; set; } = null!;
     public DbSet<TokenHighlight> TokenHighlights { get; set; } = null!;
+    public DbSet<TatoebaPatch> TatoebaPatches { get; set; } = null!;
+    public DbSet<TatoebaPatchApproval> TatoebaPatchApprovals { get; set; } = null!;
+    public DbSet<TatoebaPatchRecall> TatoebaPatchRecalls { get; set; } = null!;
     #endregion
 }
