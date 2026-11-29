@@ -20,7 +20,7 @@ using Jitendex.Process.Tatoeba.Models;
 
 namespace Jitendex.Process.Tatoeba.Services;
 
-internal partial class JMdictDataService(JMdictForkContext jmdictContext)
+internal sealed class JMdictDataService(JMdictForkContext jmdictContext)
 {
     public JMdictData Load()
     {
