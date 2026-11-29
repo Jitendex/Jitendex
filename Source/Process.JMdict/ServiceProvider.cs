@@ -70,12 +70,12 @@ internal static class ServiceProvider
     private static IServiceCollection AddPatchingServices(this IServiceCollection services)
         => services
             // Helpers
-            .AddTransient<PatchDateChecker>()
-            .AddTransient<PatchRebaser>()
-            .AddTransient<PatchStacker>()
-            .AddTransient<PatchStackSquasher>()
+            .AddTransient<JMdictPatchDateChecker>()
+            .AddTransient<JMdictPatchRebaser>()
+            .AddTransient<JMdictPatchStacker>()
+            .AddTransient<JMdictPatchStackSquasher>()
             // Services
-            .AddTransient<PatchService>()
+            .AddTransient<JMdictPatchService>()
             .AddTransient<TrademarkService>();
 
     private static IServiceCollection AddRestrictionsServices(this IServiceCollection services)

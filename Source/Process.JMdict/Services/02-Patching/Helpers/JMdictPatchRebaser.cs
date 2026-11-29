@@ -1,7 +1,7 @@
 // Copyright (c) Stephen Kraus
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
-// This file, PatchRebaser.cs, is part of Jitendex.
+// This file, JMdictPatchRebaser.cs, is part of Jitendex.
 //
 // Jitendex is free software: you can redistribute it and/or modify it under the terms of
 // the GNU Affero General Public License as published by the Free Software Foundation,
@@ -21,9 +21,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Jitendex.Process.JMdict.Services.Patching.Helpers;
 
-internal sealed class PatchRebaser(HomeContext context)
+internal sealed class JMdictPatchRebaser(HomeContext context)
 {
-    public void Write(PatchData patchData, DateOnly newDate)
+    public void Write(JMdictPatchData patchData, DateOnly newDate)
     {
         var author = GetAutomatedUser();
 

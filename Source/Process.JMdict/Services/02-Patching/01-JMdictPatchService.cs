@@ -1,7 +1,7 @@
 // Copyright (c) Stephen Kraus
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
-// This file, 01-PatchService.cs, is part of Jitendex.
+// This file, 01-JMdictPatchService.cs, is part of Jitendex.
 //
 // Jitendex is free software: you can redistribute it and/or modify it under the terms of
 // the GNU Affero General Public License as published by the Free Software Foundation,
@@ -25,14 +25,14 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Jitendex.Process.JMdict.Services.Patching;
 
-internal class PatchService
+internal class JMdictPatchService
 (
     JMdictContext jmdictContext,
     JMdictForkContext forkContext,
-    PatchDateChecker dateChecker,
-    PatchStacker patchStacker,
-    PatchStackSquasher stackSquasher,
-    PatchRebaser patchRebaser
+    JMdictPatchDateChecker dateChecker,
+    JMdictPatchStacker patchStacker,
+    JMdictPatchStackSquasher stackSquasher,
+    JMdictPatchRebaser patchRebaser
 )
 {
     public void Write()
@@ -41,7 +41,7 @@ internal class PatchService
         {
             var newPatchDate = dateChecker.CheckPatchDate(stack.Peek());
 
-            if (GetNormalizedPatch(stack) is not PatchData patch)
+            if (GetNormalizedPatch(stack) is not JMdictPatchData patch)
                 continue;
 
             if (newPatchDate.HasValue)
@@ -61,7 +61,7 @@ internal class PatchService
     /// <summary>
     /// Validate and squash the patch sequence into a single patch.
     /// </summary>
-    private PatchData? GetNormalizedPatch(Stack<PatchData> stack)
+    private JMdictPatchData? GetNormalizedPatch(Stack<JMdictPatchData> stack)
     {
         const string emptyErrorMessage
             = $"All collections enumerated by `{nameof(patchStacker)}` are expected to have at least one item.";
@@ -70,14 +70,14 @@ internal class PatchService
             throw new InvalidOperationException(emptyErrorMessage);
 
         // Squash even if there's only one patch, because this also validates the patch.
-        else if (stackSquasher.Squash(stack) is PatchData squashedPatch)
+        else if (stackSquasher.Squash(stack) is JMdictPatchData squashedPatch)
             return squashedPatch;
 
         else
             return null;
     }
 
-    private void WriteRevision(PatchData patch)
+    private void WriteRevision(JMdictPatchData patch)
     {
         if (patch.Revision is null)
             return;
@@ -105,7 +105,7 @@ internal class PatchService
         };
     }
 
-    private void WriteGraphics(PatchData patch)
+    private void WriteGraphics(JMdictPatchData patch)
     {
         int i = 0;
         foreach (var graphic in patch.Graphics)

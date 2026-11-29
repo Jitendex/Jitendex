@@ -1,7 +1,7 @@
 // Copyright (c) Stephen Kraus
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
-// This file, PatchStackSquasher.cs, is part of Jitendex.
+// This file, JMdictPatchStackSquasher.cs, is part of Jitendex.
 //
 // Jitendex is free software: you can redistribute it and/or modify it under the terms of
 // the GNU Affero General Public License as published by the Free Software Foundation,
@@ -27,13 +27,13 @@ using Microsoft.Extensions.Logging;
 
 namespace Jitendex.Process.JMdict.Services.Patching.Helpers;
 
-internal sealed partial class PatchStackSquasher
+internal sealed partial class JMdictPatchStackSquasher
 (
-    ILogger<PatchStackSquasher> logger,
+    ILogger<JMdictPatchStackSquasher> logger,
     JMdictContext context
 )
 {
-    public PatchData? Squash(Stack<PatchData> stack)
+    public JMdictPatchData? Squash(Stack<JMdictPatchData> stack)
     {
         var sequence = SequenceLoader.LoadSequence(context, stack.Peek().SequenceId);
         var senseToGraphicIds = new Dictionary<int, List<int>>();
@@ -98,7 +98,7 @@ internal sealed partial class PatchStackSquasher
         );
     }
 
-    private SequenceDto? ApplyRevisionPatch(SequenceDto sequence, PatchData patch)
+    private SequenceDto? ApplyRevisionPatch(SequenceDto sequence, JMdictPatchData patch)
     {
         if (patch.Revision is null)
             return sequence;

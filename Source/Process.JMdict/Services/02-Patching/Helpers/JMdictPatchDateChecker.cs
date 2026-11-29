@@ -1,7 +1,7 @@
 // Copyright (c) Stephen Kraus
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
-// This file, PatchDateChecker.cs, is part of Jitendex.
+// This file, JMdictPatchDateChecker.cs, is part of Jitendex.
 //
 // Jitendex is free software: you can redistribute it and/or modify it under the terms of
 // the GNU Affero General Public License as published by the Free Software Foundation,
@@ -20,9 +20,9 @@ using Microsoft.Extensions.Logging;
 
 namespace Jitendex.Process.JMdict.Services.Patching.Helpers;
 
-internal sealed partial class PatchDateChecker
+internal sealed partial class JMdictPatchDateChecker
 (
-    ILogger<PatchDateChecker> logger,
+    ILogger<JMdictPatchDateChecker> logger,
     JMdictContext context
 )
 {
@@ -30,7 +30,7 @@ internal sealed partial class PatchDateChecker
     /// Check to see if the sequence date targeted by a patch is equal to the latest revision date in the database.
     /// </summary>
     /// <returns>The new sequence date if the patch date is outdated. Otherwise, null.</returns>
-    public DateOnly? CheckPatchDate(PatchData patch)
+    public DateOnly? CheckPatchDate(JMdictPatchData patch)
     {
         if (QueryLatestRevisionDate(context, patch.SequenceId) is not SequenceDates dates)
         {

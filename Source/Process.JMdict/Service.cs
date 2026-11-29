@@ -40,7 +40,7 @@ internal sealed class Service
     GraphicService graphicService,
 
     // 02
-    PatchService patches,
+    JMdictPatchService patches,
     TrademarkService trademarkService,
 
     // 03

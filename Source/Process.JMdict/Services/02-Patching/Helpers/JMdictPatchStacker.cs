@@ -1,7 +1,7 @@
 // Copyright (c) Stephen Kraus
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
-// This file, PatchStacker.cs, is part of Jitendex.
+// This file, JMdictPatchStacker.cs, is part of Jitendex.
 //
 // Jitendex is free software: you can redistribute it and/or modify it under the terms of
 // the GNU Affero General Public License as published by the Free Software Foundation,
@@ -19,9 +19,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Jitendex.Process.JMdict.Services.Patching.Helpers;
 
-internal sealed class PatchStacker(HomeContext context)
+internal sealed class JMdictPatchStacker(HomeContext context)
 {
-    public IEnumerable<Stack<PatchData>> EnumeratePatchStacks()
+    public IEnumerable<Stack<JMdictPatchData>> EnumeratePatchStacks()
     {
         var approvals = context.JMdictPatchApprovals
             .OrderByDescending(static a => a.CreatedAt)
@@ -45,7 +45,7 @@ internal sealed class PatchStacker(HomeContext context)
             if (recalledAt.HasValue && approval.CreatedAt <= recalledAt.Value)
                 continue;
 
-            var stack = new Stack<PatchData>();
+            var stack = new Stack<JMdictPatchData>();
             while (patch is not null)
             {
                 stack.Push(patch);
@@ -58,13 +58,13 @@ internal sealed class PatchStacker(HomeContext context)
         }
     }
 
-    private static readonly Func<HomeContext, int, PatchData> QueryPatch
+    private static readonly Func<HomeContext, int, JMdictPatchData> QueryPatch
         = EF.CompileQuery(
             static (HomeContext ctx, int patchId) =>
                 ctx.JMdictPatches
                     .AsSplitQuery()
                     .Where(p => p.Id == patchId)
-                    .Select(static p => new PatchData
+                    .Select(static p => new JMdictPatchData
                     (
                         p.Id,
                         p.SequenceId,
