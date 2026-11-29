@@ -1,7 +1,7 @@
 // Copyright (c) Stephen Kraus
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
-// This file, JMdictPatchStacker.cs, is part of Jitendex.
+// This file, JMdictPatchGatherer.cs, is part of Jitendex.
 //
 // Jitendex is free software: you can redistribute it and/or modify it under the terms of
 // the GNU Affero General Public License as published by the Free Software Foundation,
@@ -20,7 +20,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Jitendex.Process.JMdict.Services.Patching.Helpers;
 
-internal sealed class JMdictPatchStacker(HomeContext context) : PatchGatherer<JMdictPatchData>
+internal sealed class JMdictPatchGatherer(HomeContext context) : PatchGatherer<JMdictPatchData>
 {
     protected override IEnumerable<ApprovalData> QueryApprovalData()
         => ApprovalsQuery(context);

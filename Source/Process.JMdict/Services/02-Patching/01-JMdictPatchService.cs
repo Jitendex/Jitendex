@@ -28,12 +28,12 @@ internal class JMdictPatchService
 (
     JMdictForkContext forkContext,
     JMdictPatchDateChecker dateChecker,
-    JMdictPatchStacker patchStacker,
-    JMdictPatchStackSquasher stackSquasher,
+    JMdictPatchGatherer patchGatherer,
+    JMdictRevisionSquasher revisionSquasher,
     GraphicsPatchSquasher graphicsSquasher,
     JMdictPatchRebaser patchRebaser
 )
-    : PatchService<JMdictPatchData, SequenceDto>(dateChecker, patchStacker, stackSquasher, patchRebaser)
+    : PatchService<JMdictPatchData, SequenceDto>(dateChecker, patchGatherer, revisionSquasher, patchRebaser)
 {
     protected override JMdictPatchData? GetNormalizedPatch(ImmutableArray<JMdictPatchData> patches, RevisionData<SequenceDto> revisionData)
     {

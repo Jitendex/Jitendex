@@ -1,7 +1,7 @@
 // Copyright (c) Stephen Kraus
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
-// This file, JMdictPatchStackSquasher.cs, is part of Jitendex.
+// This file, JMdictRevisionSquasher.cs, is part of Jitendex.
 //
 // Jitendex is free software: you can redistribute it and/or modify it under the terms of
 // the GNU Affero General Public License as published by the Free Software Foundation,
@@ -22,9 +22,9 @@ using Microsoft.Extensions.Logging;
 
 namespace Jitendex.Process.JMdict.Services.Patching.Helpers;
 
-internal sealed class JMdictPatchStackSquasher
+internal sealed class JMdictRevisionSquasher
 (
-    ILogger<JMdictPatchStackSquasher> logger,
+    ILogger<JMdictRevisionSquasher> logger,
     JMdictContext context
 )
     : RevisionSquasher<JMdictPatchData, SequenceDto>(logger)

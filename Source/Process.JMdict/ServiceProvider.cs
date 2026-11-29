@@ -72,8 +72,8 @@ internal static class ServiceProvider
             // Helpers
             .AddTransient<JMdictPatchDateChecker>()
             .AddTransient<JMdictPatchRebaser>()
-            .AddTransient<JMdictPatchStacker>()
-            .AddTransient<JMdictPatchStackSquasher>()
+            .AddTransient<JMdictPatchGatherer>()
+            .AddTransient<JMdictRevisionSquasher>()
             .AddTransient<GraphicsPatchSquasher>()
             // Services
             .AddTransient<JMdictPatchService>()

@@ -19,7 +19,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Jitendex.Process.JMdict.Services.Patching.Helpers;
 
-internal sealed partial class GraphicsPatchSquasher(ILogger<JMdictPatchStackSquasher> logger)
+internal sealed partial class GraphicsPatchSquasher(ILogger<GraphicsPatchSquasher> logger)
 {
     private const string ErrorMessage =
         $"Enum type {nameof(PatchGraphicOperation)} is only expected to have {nameof(PatchGraphicOperation.Add)} and {nameof(PatchGraphicOperation.Remove)} operations.";
