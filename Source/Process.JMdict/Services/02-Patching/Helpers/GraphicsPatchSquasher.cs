@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU Affero General Public License along with Jitendex.
 // If not, see <https://www.gnu.org/licenses/>.
 
-using System.Diagnostics;
 using Jitendex.Data.Home.Entities.JMdict;
 using Microsoft.Extensions.Logging;
 
@@ -22,6 +21,9 @@ namespace Jitendex.Process.JMdict.Services.Patching.Helpers;
 
 internal sealed partial class GraphicsPatchSquasher(ILogger<JMdictPatchStackSquasher> logger)
 {
+    private const string ErrorMessage =
+        $"Enum type {nameof(PatchGraphicOperation)} is only expected to have {nameof(PatchGraphicOperation.Add)} and {nameof(PatchGraphicOperation.Remove)} operations.";
+
     public ImmutableArray<GraphicData>? SquashGraphics(ImmutableArray<JMdictPatchData> patches, int senseCount)
     {
         var senseToGraphicIds = new Dictionary<int, List<int>>();
@@ -47,7 +49,7 @@ internal sealed partial class GraphicsPatchSquasher(ILogger<JMdictPatchStackSqua
                         ids.Remove(g.GraphicId);
                         break;
                     default:
-                        throw new UnreachableException();
+                        throw new InvalidDataException(ErrorMessage);
                 }
             }
         }
