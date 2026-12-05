@@ -16,7 +16,6 @@
 
 using Jitendex.Data;
 using Jitendex.Data.Home;
-using Jitendex.Data.Home.Entities.JMdict;
 
 namespace Jitendex.Import.Home.Services.Patching;
 
@@ -74,9 +73,8 @@ internal abstract class PatchApprovalService<TPatchApprovalRow> : IServiceUnit
     protected abstract TPatchApprovalRow NewApprovalRow(int patchId, int approverId, DateTime createdAt);
     protected abstract IEnumerable<ApprovalData> LoadDatabaseApprovals();
 
-    // TODO: Replace with interface names?
     private const string TsvHeader
-        = $"# {nameof(JMdictPatchApproval.CreatedAt)}\t{nameof(JMdictPatchApproval.ApproverId)}\t{nameof(JMdictPatchApproval.PatchId)}";
+        = $"# {nameof(ApprovalData.CreatedAt)}\t{nameof(ApprovalData.ApproverId)}\t{nameof(ApprovalData.PatchId)}";
 
     private string GetTsvFilePath()
         => Path.Join

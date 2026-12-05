@@ -16,7 +16,6 @@
 
 using Jitendex.Data;
 using Jitendex.Data.Home;
-using Jitendex.Data.Home.Entities.JMdict;
 
 namespace Jitendex.Import.Home.Services.Patching;
 
@@ -74,9 +73,8 @@ internal abstract class PatchRecallService<TPatchRecallRow> : IServiceUnit
     protected abstract TPatchRecallRow NewRecallRow(int patchId, int recallerId, DateTime createdAt);
     protected abstract IEnumerable<RecallData> LoadDatabaseRecalls();
 
-    // TODO: Replace with interface names?
     private const string TsvHeader
-        = $"# {nameof(JMdictPatchRecall.CreatedAt)}\t{nameof(JMdictPatchRecall.RecallerId)}\t{nameof(JMdictPatchRecall.PatchId)}";
+        = $"# {nameof(RecallData.CreatedAt)}\t{nameof(RecallData.RecallerId)}\t{nameof(RecallData.PatchId)}";
 
     private string GetTsvFilePath()
         => Path.Join
