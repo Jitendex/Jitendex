@@ -15,68 +15,40 @@
 // If not, see <https://www.gnu.org/licenses/>.
 
 using Jitendex.Data.Home;
-using Jitendex.Data.Home.Entities.JMdict;
+using Jitendex.Import.Home.Services.Patching;
 using Jitendex.Import.Home.TableRows;
 using Jitendex.Import.Home.Tables.JMdict;
 
 namespace Jitendex.Import.Home.Services.JMdict;
 
-internal sealed class JMdictPatchApprovalService
-(
-    HomeContext context,
-    ServiceOptions options,
-    JMdictPatchApprovalTable table
-) :
-    IServiceUnit
+internal sealed class JMdictPatchApprovalService : PatchApprovalService<JMdictPatchApprovalRow>
 {
-    public async Task ImportAsync()
+    private readonly HomeContext _context;
+
+    public JMdictPatchApprovalService
+    (
+        HomeContext context,
+        ServiceOptions options,
+        JMdictPatchApprovalTable table
+    )
+        : base(context, options, table)
     {
-        var filePath = GetTsvFilePath();
-        using var reader = File.OpenText(filePath);
-        var rows = new List<JMdictPatchApprovalRow>();
-
-        while (await reader.ReadLineAsync() is string line)
-        {
-            if (line.StartsWith('#'))
-                continue;
-            var split = line.Split('\t');
-            rows.Add(new(
-                PatchId: int.Parse(split[2]),
-                ApproverId: int.Parse(split[1]),
-                CreatedAt: DateTime.Parse(split[0])
-            ));
-        }
-
-        table.InsertItems(context, rows);
+        _context = context;
     }
 
-    public async Task ExportAsync()
-    {
-        var query = context.JMdictPatchApprovals
+    protected override DataDirectory ParentDirectory
+        => DataDirectory.JMdict;
+
+    protected override JMdictPatchApprovalRow NewApprovalRow(int patchId, int approverId, DateTime createdAt)
+        => new(patchId, approverId, createdAt);
+
+    protected override IEnumerable<ApprovalData> LoadDatabaseApprovals()
+        => _context.JMdictPatchApprovals
             .OrderBy(static x => x.CreatedAt)
-            .Select(static x => new
-            {
+            .Select(static x => new ApprovalData
+            (
                 x.PatchId,
                 x.ApproverId,
                 x.CreatedAt
-            });
-
-        var filePath = GetTsvFilePath();
-        await using var stream = new FileStream(filePath, FileMode.Create, FileAccess.Write);
-        await using var writer = new StreamWriter(stream);
-
-        writer.WriteLine(TsvHeader);
-        foreach (var x in query)
-            writer.WriteLine($"{x.CreatedAt:o}\t{x.ApproverId}\t{x.PatchId}");
-    }
-
-    private const string TsvHeader
-        = $"# {nameof(JMdictPatchApproval.CreatedAt)}\t{nameof(JMdictPatchApproval.ApproverId)}\t{nameof(JMdictPatchApproval.PatchId)}";
-
-    private string GetTsvFilePath()
-        => Path.Join
-        (
-            options.GetDirectory(DataDirectory.JMdict).CreateSubdirectory("patches").FullName,
-            "approvals.tsv"
-        );
+            ));
 }

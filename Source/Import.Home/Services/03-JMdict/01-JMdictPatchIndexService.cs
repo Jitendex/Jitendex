@@ -14,50 +14,42 @@
 // You should have received a copy of the GNU Affero General Public License along with Jitendex.
 // If not, see <https://www.gnu.org/licenses/>.
 
-using System.Text.Encodings.Web;
-using System.Text.Json;
 using Jitendex.Data.Home;
+using Jitendex.Import.Home.Services.Patching;
 using Jitendex.Import.Home.TableRows;
 using Jitendex.Import.Home.Tables.JMdict;
 
 namespace Jitendex.Import.Home.Services.JMdict;
 
-internal sealed class JMdictPatchIndexService
-(
-    HomeContext context,
-    ServiceOptions options,
-    JMdictPatchTable table
-) :
-    IServiceUnit
+internal sealed class JMdictPatchIndexService : PatchIndexService<JMdictPatchRow>
 {
-    public async Task ImportAsync()
+    private readonly HomeContext _context;
+
+    public JMdictPatchIndexService
+    (
+        HomeContext context,
+        ServiceOptions options,
+        JMdictPatchTable table
+    )
+        : base(context, options, table)
     {
-        var indexPath = GetIndexFilePath();
-        await using var stream = File.OpenRead(indexPath);
-        var metadataDictionary = await JsonSerializer.DeserializeAsync<Dictionary<int, PatchMetadata>>(stream) ?? [];
-
-        var patchRows = new List<JMdictPatchRow>();
-
-        foreach (var (patchId, metadata) in metadataDictionary)
-        {
-            patchRows.Add(new
-            (
-                Id: patchId,
-                metadata.SequenceId,
-                metadata.SequenceDate,
-                metadata.CreatedAt,
-                metadata.AuthorId,
-                metadata.AuthorComment,
-                metadata.PreviousPatchId
-            ));
-        }
-
-        table.InsertItems(context, patchRows);
+        _context = context;
     }
 
-    public async Task ExportAsync()
-    {
-        var index = context.JMdictPatches
+    protected override DataDirectory ParentDirectory
+        => DataDirectory.JMdict;
+
+    protected override JMdictPatchRow MakePatchRow(int patchId, PatchMetadata metadata)
+        => new(patchId,
+            metadata.SequenceId,
+            metadata.SequenceDate,
+            metadata.CreatedAt,
+            metadata.AuthorId,
+            metadata.AuthorComment,
+            metadata.PreviousPatchId);
+
+    protected override Dictionary<int, PatchMetadata> LoadDatabaseIndex()
+        => _context.JMdictPatches
             .OrderBy(static x => x.Id)
             .Select(static x => new
             {
@@ -73,34 +65,4 @@ internal sealed class JMdictPatchIndexService
                 )
             })
             .ToDictionary(static x => x.Key, static x => x.Value);
-
-        var metadataPath = GetIndexFilePath();
-        await using var stream = new FileStream(metadataPath, FileMode.Create, FileAccess.Write);
-        await JsonSerializer.SerializeAsync(stream, index, JsonSerializerOptions);
-        stream.Write("\n"u8);
-    }
-
-    private string GetIndexFilePath()
-        => Path.Join
-        (
-            options.GetDirectory(DataDirectory.JMdict).CreateSubdirectory("patches").FullName,
-            "index.json"
-        );
-
-    private static readonly JsonSerializerOptions JsonSerializerOptions = new()
-    {
-        WriteIndented = true,
-        IndentSize = 4,
-        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
-    };
-
-    private sealed record PatchMetadata
-    (
-        int SequenceId,
-        DateOnly SequenceDate,
-        DateTime CreatedAt,
-        int AuthorId,
-        string AuthorComment,
-        int? PreviousPatchId
-    );
 }

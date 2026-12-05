@@ -15,68 +15,40 @@
 // If not, see <https://www.gnu.org/licenses/>.
 
 using Jitendex.Data.Home;
-using Jitendex.Data.Home.Entities.JMdict;
+using Jitendex.Import.Home.Services.Patching;
 using Jitendex.Import.Home.TableRows;
 using Jitendex.Import.Home.Tables.JMdict;
 
 namespace Jitendex.Import.Home.Services.JMdict;
 
-internal sealed class JMdictPatchRecallService
-(
-    HomeContext context,
-    ServiceOptions options,
-    JMdictPatchRecallTable table
-) :
-    IServiceUnit
+internal sealed class JMdictPatchRecallService : PatchRecallService<JMdictPatchRecallRow>
 {
-    public async Task ImportAsync()
+    private readonly HomeContext _context;
+
+    public JMdictPatchRecallService
+    (
+        HomeContext context,
+        ServiceOptions options,
+        JMdictPatchRecallTable table
+    )
+        : base(context, options, table)
     {
-        var filePath = GetTsvFilePath();
-        using var reader = File.OpenText(filePath);
-        var rows = new List<JMdictPatchRecallRow>();
-
-        while (await reader.ReadLineAsync() is string line)
-        {
-            if (line.StartsWith('#'))
-                continue;
-            var split = line.Split('\t');
-            rows.Add(new(
-                PatchId: int.Parse(split[2]),
-                RecallerId: int.Parse(split[1]),
-                CreatedAt: DateTime.Parse(split[0])
-            ));
-        }
-
-        table.InsertItems(context, rows);
+        _context = context;
     }
 
-    public async Task ExportAsync()
-    {
-        var query = context.JMdictPatchRecalls
+    protected override DataDirectory ParentDirectory
+        => DataDirectory.JMdict;
+
+    protected override JMdictPatchRecallRow NewRecallRow(int patchId, int recallerId, DateTime createdAt)
+        => new(patchId, recallerId, createdAt);
+
+    protected override IEnumerable<RecallData> LoadDatabaseRecalls()
+        => _context.JMdictPatchRecalls
             .OrderBy(static x => x.CreatedAt)
-            .Select(static x => new
-            {
+            .Select(static x => new RecallData
+            (
                 x.PatchId,
                 x.RecallerId,
                 x.CreatedAt
-            });
-
-        var filePath = GetTsvFilePath();
-        await using var stream = new FileStream(filePath, FileMode.Create, FileAccess.Write);
-        await using var writer = new StreamWriter(stream);
-
-        writer.WriteLine(TsvHeader);
-        foreach (var x in query)
-            writer.WriteLine($"{x.CreatedAt:o}\t{x.RecallerId}\t{x.PatchId}");
-    }
-
-    private const string TsvHeader
-        = $"# {nameof(JMdictPatchRecall.CreatedAt)}\t{nameof(JMdictPatchRecall.RecallerId)}\t{nameof(JMdictPatchRecall.PatchId)}";
-
-    private string GetTsvFilePath()
-        => Path.Join
-        (
-            options.GetDirectory(DataDirectory.JMdict).CreateSubdirectory("patches").FullName,
-            "recalls.tsv"
-        );
+            ));
 }
