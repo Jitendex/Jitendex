@@ -41,11 +41,15 @@ public abstract partial class RevisionSquasher<TPatchData, TSequenceDto>
                 return null;
         }
 
-        return new RevisionData<TSequenceDto>()
+        var bytes = JsonDiffer.DiffToUtf8Bytes(originalSequence, patchedSequence, JsonSerializerOptions);
+
+        return new()
         {
             OriginalSequence = originalSequence,
             PatchedSequence = patchedSequence,
-            RevisionBytes = JsonDiffer.DiffToUtf8Bytes(originalSequence, patchedSequence, JsonSerializerOptions),
+            RevisionBytes = bytes is not [0x5B, 0x5D]
+                ? bytes
+                : null // Sequences are identical
         };
     }
 

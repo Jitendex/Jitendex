@@ -20,5 +20,5 @@ public sealed class RevisionData<TSequenceDto>
 {
     public required TSequenceDto OriginalSequence { get; init; }
     public required TSequenceDto PatchedSequence { get; init; }
-    public required byte[] RevisionBytes { get; init; }
+    public required byte[]? RevisionBytes { get; init; }
 }

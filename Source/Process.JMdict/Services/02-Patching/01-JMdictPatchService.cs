@@ -48,9 +48,7 @@ internal class JMdictPatchService
             SequenceId: finalPatch.SequenceId,
             Date: finalPatch.Date,
             PreviousPatchId: null,
-            Revision: revisionData.RevisionBytes is not []
-                ? revisionData.RevisionBytes
-                : null,
+            Revision: revisionData.RevisionBytes,
             Graphics: graphics
         );
     }
