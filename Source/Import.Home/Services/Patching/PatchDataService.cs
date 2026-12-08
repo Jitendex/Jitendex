@@ -22,13 +22,13 @@ using Jitendex.Data.Home;
 
 namespace Jitendex.Import.Home.Services.Patching;
 
-internal abstract class PatchDataService<TRevisionRow> : IServiceUnit
+internal abstract class PatchDataService<TRow> : IServiceUnit
 {
     private readonly HomeContext _context;
     private readonly ServiceOptions _options;
-    private readonly Table<TRevisionRow> _table;
+    private readonly Table<TRow> _table;
 
-    protected PatchDataService(HomeContext context, ServiceOptions options, Table<TRevisionRow> table)
+    protected PatchDataService(HomeContext context, ServiceOptions options, Table<TRow> table)
     {
         _context = context;
         _options = options;
@@ -36,18 +36,13 @@ internal abstract class PatchDataService<TRevisionRow> : IServiceUnit
     }
 
     protected abstract DataDirectory ParentDirectory { get; }
-    protected abstract record PatchDataRows(List<TRevisionRow> RevisionRows);
-    protected abstract record PatchData(int PatchId, byte[]? RevisionBytes);
-    protected abstract TRevisionRow NewRevisionRow(int patchId, byte[] jsonDiff);
-    protected abstract PatchDataRows NewPatchDataRows();
-    protected abstract void AddOtherDataRows(PatchDataRows rows, JsonObject data);
-    protected abstract void TableInsertOtherDataRows(PatchDataRows rows);
-    protected abstract IEnumerable<PatchData> LoadDatabasePatches();
-    protected abstract void AddOtherDataToExportObject(PatchData row, JsonObject obj);
+    protected abstract string JsonPropertyName { get; }
+    protected abstract TRow GetRow(int patchId, JsonNode? patch);
+    protected abstract IEnumerable<(int PatchId, JsonNode? Property)> EnumeratePatchProperties();
 
     public async Task ImportAsync()
     {
-        var patches = new Dictionary<int, byte[]>();
+        var rows = new List<TRow>();
 
         foreach (var directory in GetPatchDirectory().EnumerateDirectories())
         {
@@ -56,29 +51,16 @@ internal abstract class PatchDataService<TRevisionRow> : IServiceUnit
             {
                 var basename = Path.GetFileNameWithoutExtension(file.Name);
                 var id = idRange + int.Parse(basename);
-                patches[id] = await File.ReadAllBytesAsync(file.FullName);
+                var obj = await ReadFileToObjectAsync(file.FullName);
+                if (obj.TryGetPropertyValue(JsonPropertyName, out var patch))
+                {
+                    var row = GetRow(id, patch);
+                    rows.Add(row);
+                }
             }
         }
 
-        var rows = NewPatchDataRows();
-
-        foreach (var (patchId, bytes) in patches)
-        {
-            var data = (JsonObject)JsonNode.Parse(bytes)!;
-
-            if (data.TryGetPropertyValue("revision", out var patch))
-            {
-                rows.RevisionRows.Add(NewRevisionRow(
-                    patchId,
-                    jsonDiff: JsonSerializer.SerializeToUtf8Bytes(patch)
-                ));
-            }
-
-            AddOtherDataRows(rows, data);
-        }
-
-        _table.InsertItems(_context, rows.RevisionRows);
-        TableInsertOtherDataRows(rows);
+        _table.InsertItems(_context, rows);
     }
 
     public async Task ExportAsync()
@@ -89,26 +71,35 @@ internal abstract class PatchDataService<TRevisionRow> : IServiceUnit
         for (int i = 0; i < directoryCount; i++)
             patchDir.CreateSubdirectory($"{i}");
 
-        foreach (var patch in LoadDatabasePatches())
+        foreach (var (patchId, property) in EnumeratePatchProperties())
         {
-            var obj = new JsonObject();
+            var filepath = GetDataFilePath(patchDir.FullName, patchId);
 
-            if (patch.RevisionBytes is not null)
-                obj["revision"] = JsonNode.Parse(patch.RevisionBytes);
+            var obj = File.Exists(filepath)
+                ? await ReadFileToObjectAsync(filepath)
+                : [];
 
-            AddOtherDataToExportObject(patch, obj);
+            obj[JsonPropertyName] = property;
 
-            var filepath = GetDataFilePath(patchDir.FullName, patch.PatchId);
+            if (File.Exists(filepath))
+                File.Delete(filepath);
+
             await using var stream = File.OpenWrite(filepath);
             JsonSerializer.Serialize(stream, obj, JsonSerializerOptions);
             stream.Write("\n"u8);
         }
     }
 
+    private static async Task<JsonObject> ReadFileToObjectAsync(string filepath)
+    {
+        var bytes = await File.ReadAllBytesAsync(filepath);
+        return (JsonObject)JsonNode.Parse(bytes)!;
+    }
+
     private DirectoryInfo GetPatchDirectory()
         => _options.GetDirectory(ParentDirectory).CreateSubdirectory("patches");
 
-    private string GetDataFilePath(string parentPath, int patchId)
+    private static string GetDataFilePath(string parentPath, int patchId)
     {
         var subdir = $"{patchId / 1000}";
         var filename = $"{patchId % 1000:D3}.json";
