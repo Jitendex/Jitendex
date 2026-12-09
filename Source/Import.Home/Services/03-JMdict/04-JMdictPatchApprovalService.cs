@@ -1,7 +1,7 @@
 // Copyright (c) Stephen Kraus
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
-// This file, 04-JMdictPatchRecallService.cs, is part of Jitendex.
+// This file, 04-JMdictPatchApprovalService.cs, is part of Jitendex.
 //
 // Jitendex is free software: you can redistribute it and/or modify it under the terms of
 // the GNU Affero General Public License as published by the Free Software Foundation,
@@ -21,15 +21,15 @@ using Jitendex.Import.Home.Tables.JMdict;
 
 namespace Jitendex.Import.Home.Services.JMdict;
 
-internal sealed class JMdictPatchRecallService : PatchRecallService<JMdictPatchRecallRow>
+internal sealed class JMdictPatchApprovalService : PatchApprovalService<JMdictPatchApprovalRow>
 {
     private readonly HomeContext _context;
 
-    public JMdictPatchRecallService
+    public JMdictPatchApprovalService
     (
         HomeContext context,
         ServiceOptions options,
-        JMdictPatchRecallTable table
+        JMdictPatchApprovalTable table
     )
         : base(context, options, table)
     {
@@ -39,16 +39,16 @@ internal sealed class JMdictPatchRecallService : PatchRecallService<JMdictPatchR
     protected override DataDirectory ParentDirectory
         => DataDirectory.JMdict;
 
-    protected override JMdictPatchRecallRow NewRecallRow(int patchId, int recallerId, DateTime createdAt)
-        => new(patchId, recallerId, createdAt);
+    protected override JMdictPatchApprovalRow NewApprovalRow(int patchId, int approverId, DateTime createdAt)
+        => new(patchId, approverId, createdAt);
 
-    protected override IEnumerable<RecallData> LoadDatabaseRecalls()
-        => _context.JMdictPatchRecalls
+    protected override IEnumerable<ApprovalData> LoadDatabaseApprovals()
+        => _context.JMdictPatchApprovals
             .OrderBy(static x => x.CreatedAt)
-            .Select(static x => new RecallData
+            .Select(static x => new ApprovalData
             (
                 x.PatchId,
-                x.RecallerId,
+                x.ApproverId,
                 x.CreatedAt
             ));
 }
