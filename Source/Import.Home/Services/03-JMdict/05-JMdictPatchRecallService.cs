@@ -21,7 +21,7 @@ using Jitendex.Import.Home.Tables.JMdict;
 
 namespace Jitendex.Import.Home.Services.JMdict;
 
-internal sealed class JMdictPatchRecallService : PatchRecallService<JMdictPatchRecallRow>
+internal sealed class JMdictPatchRecallService : PatchReviewService<JMdictPatchRecallRow>
 {
     private readonly HomeContext _context;
 
@@ -36,16 +36,19 @@ internal sealed class JMdictPatchRecallService : PatchRecallService<JMdictPatchR
         _context = context;
     }
 
+    protected override string TsvFilename
+        => "recalls.tsv";
+
     protected override DataDirectory ParentDirectory
         => DataDirectory.JMdict;
 
-    protected override JMdictPatchRecallRow NewRecallRow(int patchId, int recallerId, DateTime createdAt)
-        => new(patchId, recallerId, createdAt);
+    protected override JMdictPatchRecallRow NewReviewRow(int patchId, int reviewerId, DateTime createdAt)
+        => new(patchId, reviewerId, createdAt);
 
-    protected override IEnumerable<RecallData> LoadDatabaseRecalls()
+    protected override IEnumerable<ReviewData> LoadDatabaseReviewData()
         => _context.JMdictPatchRecalls
             .OrderBy(static x => x.CreatedAt)
-            .Select(static x => new RecallData
+            .Select(static x => new ReviewData
             (
                 x.PatchId,
                 x.RecallerId,

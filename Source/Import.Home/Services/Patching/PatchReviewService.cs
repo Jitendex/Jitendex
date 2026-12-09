@@ -1,7 +1,7 @@
 // Copyright (c) Stephen Kraus
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
-// This file, PatchApprovalService.cs, is part of Jitendex.
+// This file, PatchReviewService.cs, is part of Jitendex.
 //
 // Jitendex is free software: you can redistribute it and/or modify it under the terms of
 // the GNU Affero General Public License as published by the Free Software Foundation,
@@ -19,13 +19,13 @@ using Jitendex.Data.Home;
 
 namespace Jitendex.Import.Home.Services.Patching;
 
-internal abstract class PatchApprovalService<TPatchApprovalRow> : IServiceUnit
+internal abstract class PatchReviewService<TRow> : IServiceUnit
 {
     private readonly HomeContext _context;
     private readonly ServiceOptions _options;
-    private readonly Table<TPatchApprovalRow> _table;
+    private readonly Table<TRow> _table;
 
-    protected PatchApprovalService(HomeContext context, ServiceOptions options, Table<TPatchApprovalRow> table)
+    protected PatchReviewService(HomeContext context, ServiceOptions options, Table<TRow> table)
     {
         _context = context;
         _options = options;
@@ -36,17 +36,17 @@ internal abstract class PatchApprovalService<TPatchApprovalRow> : IServiceUnit
     {
         var filePath = GetTsvFilePath();
         using var reader = File.OpenText(filePath);
-        var rows = new List<TPatchApprovalRow>();
+        var rows = new List<TRow>();
 
         while (await reader.ReadLineAsync() is string line)
         {
             if (line.StartsWith('#'))
                 continue;
             var split = line.Split('\t');
-            var row = NewApprovalRow
+            var row = NewReviewRow
             (
                 patchId: int.Parse(split[2]),
-                approverId: int.Parse(split[1]),
+                reviewerId: int.Parse(split[1]),
                 createdAt: DateTime.Parse(split[0])
             );
             rows.Add(row);
@@ -57,29 +57,30 @@ internal abstract class PatchApprovalService<TPatchApprovalRow> : IServiceUnit
 
     public async Task ExportAsync()
     {
-        var approvals = LoadDatabaseApprovals();
+        var reviews = LoadDatabaseReviewData();
 
         var filePath = GetTsvFilePath();
         await using var stream = new FileStream(filePath, FileMode.Create, FileAccess.Write);
         await using var writer = new StreamWriter(stream);
 
         writer.WriteLine(TsvHeader);
-        foreach (var x in approvals)
-            writer.WriteLine($"{x.CreatedAt:o}\t{x.ApproverId}\t{x.PatchId}");
+        foreach (var x in reviews)
+            writer.WriteLine($"{x.CreatedAt:o}\t{x.ReviewerId}\t{x.PatchId}");
     }
 
-    protected sealed record ApprovalData(int PatchId, int ApproverId, DateTime CreatedAt);
+    protected sealed record ReviewData(int PatchId, int ReviewerId, DateTime CreatedAt);
+    protected abstract string TsvFilename { get; }
     protected abstract DataDirectory ParentDirectory { get; }
-    protected abstract TPatchApprovalRow NewApprovalRow(int patchId, int approverId, DateTime createdAt);
-    protected abstract IEnumerable<ApprovalData> LoadDatabaseApprovals();
+    protected abstract TRow NewReviewRow(int patchId, int reviewerId, DateTime createdAt);
+    protected abstract IEnumerable<ReviewData> LoadDatabaseReviewData();
 
     private const string TsvHeader
-        = $"# {nameof(ApprovalData.CreatedAt)}\t{nameof(ApprovalData.ApproverId)}\t{nameof(ApprovalData.PatchId)}";
+        = $"# {nameof(ReviewData.CreatedAt)}\t{nameof(ReviewData.ReviewerId)}\t{nameof(ReviewData.PatchId)}";
 
     private string GetTsvFilePath()
         => Path.Join
         (
             _options.GetDirectory(ParentDirectory).CreateSubdirectory("patches").FullName,
-            "approvals.tsv"
+            TsvFilename
         );
 }

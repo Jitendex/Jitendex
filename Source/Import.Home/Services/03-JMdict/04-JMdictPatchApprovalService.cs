@@ -21,7 +21,7 @@ using Jitendex.Import.Home.Tables.JMdict;
 
 namespace Jitendex.Import.Home.Services.JMdict;
 
-internal sealed class JMdictPatchApprovalService : PatchApprovalService<JMdictPatchApprovalRow>
+internal sealed class JMdictPatchApprovalService : PatchReviewService<JMdictPatchApprovalRow>
 {
     private readonly HomeContext _context;
 
@@ -36,16 +36,19 @@ internal sealed class JMdictPatchApprovalService : PatchApprovalService<JMdictPa
         _context = context;
     }
 
+    protected override string TsvFilename
+        => "approvals.tsv";
+
     protected override DataDirectory ParentDirectory
         => DataDirectory.JMdict;
 
-    protected override JMdictPatchApprovalRow NewApprovalRow(int patchId, int approverId, DateTime createdAt)
-        => new(patchId, approverId, createdAt);
+    protected override JMdictPatchApprovalRow NewReviewRow(int patchId, int reviewerId, DateTime createdAt)
+        => new(patchId, reviewerId, createdAt);
 
-    protected override IEnumerable<ApprovalData> LoadDatabaseApprovals()
+    protected override IEnumerable<ReviewData> LoadDatabaseReviewData()
         => _context.JMdictPatchApprovals
             .OrderBy(static x => x.CreatedAt)
-            .Select(static x => new ApprovalData
+            .Select(static x => new ReviewData
             (
                 x.PatchId,
                 x.ApproverId,
