@@ -25,11 +25,7 @@ public sealed class CompoundReading
 {
     public required int CompoundId { get; init; }
     public required string Text { get; init; }
-    public required CompoundReadingTypeId TypeId { get; init; }
 
     [ForeignKey(nameof(CompoundId))]
     public Compound Compound { get; init; } = null!;
-
-    [ForeignKey(nameof(TypeId))]
-    public CompoundReadingType Type { get; init; } = null!;
 }
