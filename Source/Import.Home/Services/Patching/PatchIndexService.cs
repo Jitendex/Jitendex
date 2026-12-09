@@ -36,8 +36,7 @@ internal abstract class PatchIndexService<TPatchRow> : IServiceUnit
 
     public async Task ImportAsync()
     {
-        var indexPath = GetIndexFilePath();
-        await using var stream = File.OpenRead(indexPath);
+        await using var stream = File.OpenRead(IndexFilePath);
         var metadataDictionary = await JsonSerializer.DeserializeAsync<Dictionary<int, PatchMetadata>>(stream) ?? [];
 
         var rowsBuilder = ImmutableArray.CreateBuilder<TPatchRow>(metadataDictionary.Count);
@@ -52,8 +51,9 @@ internal abstract class PatchIndexService<TPatchRow> : IServiceUnit
     public async Task ExportAsync()
     {
         var index = LoadDatabaseIndex();
-        var metadataPath = GetIndexFilePath();
-        await using var stream = new FileStream(metadataPath, FileMode.Create, FileAccess.Write);
+        PatchDirectory.Delete(recursive: true);
+
+        await using var stream = new FileStream(IndexFilePath, FileMode.Create, FileAccess.Write);
         await JsonSerializer.SerializeAsync(stream, index, JsonSerializerOptions);
         stream.Write("\n"u8);
     }
@@ -62,12 +62,11 @@ internal abstract class PatchIndexService<TPatchRow> : IServiceUnit
     protected abstract Dictionary<int, PatchMetadata> LoadDatabaseIndex();
     protected abstract DataDirectory ParentDirectory { get; }
 
-    private string GetIndexFilePath()
-        => Path.Join
-        (
-            _options.GetDirectory(ParentDirectory).CreateSubdirectory("patches").FullName,
-            "index.json"
-        );
+    private DirectoryInfo PatchDirectory
+        => _options.GetDirectory(ParentDirectory).CreateSubdirectory("patches");
+
+    private string IndexFilePath
+        => Path.Join(PatchDirectory.FullName, "index.json");
 
     private static readonly JsonSerializerOptions JsonSerializerOptions = new()
     {

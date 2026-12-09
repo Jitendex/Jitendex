@@ -37,8 +37,8 @@ internal abstract class PatchDataService<TRow> : IServiceUnit
 
     protected abstract DataDirectory ParentDirectory { get; }
     protected abstract string JsonPropertyName { get; }
-    protected abstract TRow GetRow(int patchId, JsonNode? patch);
-    protected abstract IEnumerable<(int PatchId, JsonNode? Property)> EnumeratePatchProperties();
+    protected abstract IEnumerable<TRow> GetRows(int patchId, JsonNode? property);
+    protected abstract IEnumerable<(int PatchId, JsonNode? Property)> LoadDatabasePatchProperties();
 
     public async Task ImportAsync()
     {
@@ -52,10 +52,9 @@ internal abstract class PatchDataService<TRow> : IServiceUnit
                 var basename = Path.GetFileNameWithoutExtension(file.Name);
                 var id = idRange + int.Parse(basename);
                 var obj = await ReadFileToObjectAsync(file.FullName);
-                if (obj.TryGetPropertyValue(JsonPropertyName, out var patch))
+                if (obj.TryGetPropertyValue(JsonPropertyName, out var propertyValue))
                 {
-                    var row = GetRow(id, patch);
-                    rows.Add(row);
+                    rows.AddRange(GetRows(id, propertyValue));
                 }
             }
         }
@@ -71,7 +70,7 @@ internal abstract class PatchDataService<TRow> : IServiceUnit
         for (int i = 0; i < directoryCount; i++)
             patchDir.CreateSubdirectory($"{i}");
 
-        foreach (var (patchId, property) in EnumeratePatchProperties())
+        foreach (var (patchId, property) in LoadDatabasePatchProperties())
         {
             var filepath = GetDataFilePath(patchDir.FullName, patchId);
 

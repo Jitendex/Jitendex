@@ -87,7 +87,8 @@ internal static class ServiceProvider
             .AddTransient<TrademarkGlossTable>()
             // Services
             .AddTransient<JMdictPatchIndexService>()
-            .AddTransient<JMdictPatchDataService>()
+            .AddTransient<JMdictPatchRevisionService>()
+            .AddTransient<JMdictPatchGraphicService>()
             .AddTransient<JMdictPatchApprovalService>()
             .AddTransient<JMdictPatchRecallService>()
             .AddTransient<TrademarkService>();

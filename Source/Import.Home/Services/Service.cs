@@ -32,7 +32,8 @@ internal sealed class Service
     GraphicService graphicService,
     AudioService audioService,
     JMdictPatchIndexService jmdictPatchService,
-    JMdictPatchDataService jmdictPatchDataService,
+    JMdictPatchRevisionService jmdictPatchRevisionService,
+    JMdictPatchGraphicService jmdictPatchGraphicService,
     JMdictPatchApprovalService jmdictPatchApprovalService,
     JMdictPatchRecallService jmdictPatchRecallService,
     TrademarkService trademarkService,
@@ -74,7 +75,8 @@ internal sealed class Service
 
         // 03 JMdict
         jmdictPatchService,
-        jmdictPatchDataService,
+        jmdictPatchRevisionService,
+        jmdictPatchGraphicService,
         jmdictPatchApprovalService,
         jmdictPatchRecallService,
         trademarkService,
