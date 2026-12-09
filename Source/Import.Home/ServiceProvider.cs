@@ -110,7 +110,6 @@ internal static class ServiceProvider
             .AddTransient<CharacterReadingTypeTable>()
             .AddTransient<CompoundTable>()
             .AddTransient<CompoundReadingTable>()
-            .AddTransient<CompoundReadingTypeTable>()
             .AddTransient<VariantTable>()
             .AddTransient<VariantTypeTable>()
             // Services

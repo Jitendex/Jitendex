@@ -14,13 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License along with Jitendex.
 // If not, see <https://www.gnu.org/licenses/>.
 
-using System.Collections.Frozen;
 using System.Globalization;
 using System.Text.Encodings.Web;
 using System.Text.Json;
-using System.Text.Json.Nodes;
 using Jitendex.Data.Home;
-using Jitendex.Data.Home.Entities.Kanwa;
 using Jitendex.Import.Home.TableRows;
 using Jitendex.Import.Home.Tables.Kanwa;
 using Microsoft.EntityFrameworkCore;
@@ -32,8 +29,7 @@ internal sealed class CompoundService
     HomeContext context,
     ServiceOptions options,
     CompoundTable compoundTable,
-    CompoundReadingTable readingTable,
-    CompoundReadingTypeTable typeTable
+    CompoundReadingTable readingTable
 ) :
     IServiceUnit
 {
@@ -41,7 +37,7 @@ internal sealed class CompoundService
     {
         var filePath = GetJsonFilePath();
         await using var stream = File.OpenRead(filePath);
-        var data = await JsonSerializer.DeserializeAsync<Dictionary<string, JsonObject>>(stream, ReadOptions) ?? [];
+        var data = await JsonSerializer.DeserializeAsync<Dictionary<string, string[]>>(stream, ReadOptions) ?? [];
 
         var compoundRows = data.Keys.Select(static k => new CompoundRow(k));
         compoundTable.InsertItems(context, compoundRows);
@@ -50,22 +46,13 @@ internal sealed class CompoundService
             .Select(static c => new { Key = c.Text, Value = c.Id })
             .ToDictionary(static x => x.Key, x => x.Value);
 
-        typeTable.InsertItems(context, GetTypeRows());
-
         var readingRows = new List<CompoundReadingRow>();
 
-        foreach (var (compound, obj) in data)
+        foreach (var (compound, readings) in data)
         {
             var id = compoundToId[compound];
-            foreach (var (typeName, node) in obj)
-            {
-                var readings = (JsonArray)node!;
-                var typeId = TypeNameToId[typeName];
-                foreach (var reading in readings)
-                {
-                    readingRows.Add(new(id, (string)reading!, (int)typeId));
-                }
-            }
+            foreach (var reading in readings)
+                readingRows.Add(new(id, reading));
         }
 
         readingTable.InsertItems(context, readingRows);
@@ -76,22 +63,14 @@ internal sealed class CompoundService
         var dictionary = context.Compounds
             .AsNoTracking()
             .Include(static c => c.Readings)
-            .ThenInclude(static r => r.Type)
             .AsEnumerable()
             .OrderBy(static x => x.Text, StringComparer)
             .ToDictionary
             (
                 keySelector: static compound => compound.Text,
                 elementSelector: static compound => compound.Readings
-                    .OrderBy(static r => r.Type.Name)
-                    .GroupBy(static r => r.Type.Name)
-                    .ToDictionary
-                    (
-                        keySelector: static x => x.Key,
-                        elementSelector: static subgroup => subgroup
-                            .Select(static r => r.Text)
-                            .ToArray()
-                    )
+                    .Select(static r => r.Text)
+                    .ToList()
             );
 
         var filePath = GetJsonFilePath();
@@ -105,9 +84,6 @@ internal sealed class CompoundService
             options.GetDirectory(DataDirectory.Kanwa).FullName,
             "compounds.json"
         );
-
-    private static IEnumerable<CompoundReadingTypeRow> GetTypeRows()
-        => TypeNameToId.Select(static x => new CompoundReadingTypeRow((int)x.Value, x.Key));
 
     private static readonly JsonSerializerOptions ReadOptions = new()
     {
@@ -123,13 +99,4 @@ internal sealed class CompoundService
 
     private static readonly StringComparer StringComparer =
         StringComparer.Create(new CultureInfo("ja-JP"), CompareOptions.NumericOrdering);
-
-    private static readonly FrozenDictionary<string, CompoundReadingTypeId> TypeNameToId = Enum
-        .GetValues<CompoundReadingTypeId>()
-        .Select(static type => new
-        {
-            Key = type.ToString().ToLower(),
-            Value = type,
-        })
-        .ToFrozenDictionary(static x => x.Key, static x => x.Value);
 }

@@ -42,14 +42,7 @@ internal sealed record CompoundRow
 internal sealed record CompoundReadingRow
 (
     int CompoundId,
-    string Text,
-    int TypeId
-);
-
-internal sealed record CompoundReadingTypeRow
-(
-    int Id,
-    string Name
+    string Text
 );
 
 internal sealed record VariantRow

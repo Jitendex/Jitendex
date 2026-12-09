@@ -28,7 +28,6 @@ internal sealed class CompoundReadingTable : Table<CompoundReadingRow>
     [
         nameof(CompoundReading.CompoundId),
         nameof(CompoundReading.Text),
-        nameof(CompoundReading.TypeId),
     ];
 
     protected override ImmutableArray<string> KeyColNames { get; } =
@@ -41,6 +40,5 @@ internal sealed class CompoundReadingTable : Table<CompoundReadingRow>
     [
         row.CompoundId,
         row.Text,
-        row.TypeId,
     ];
 }
