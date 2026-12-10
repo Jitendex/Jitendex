@@ -96,7 +96,9 @@ internal abstract class PatchDataService<TRow> : IServiceUnit
     }
 
     private DirectoryInfo GetPatchDirectory()
-        => _options.GetDirectory(ParentDirectory).CreateSubdirectory("patches");
+        => _options.GetDirectory(ParentDirectory)
+            .CreateSubdirectory("patches")
+            .CreateSubdirectory("data");
 
     private static string GetDataFilePath(string parentPath, int patchId)
     {
