@@ -75,7 +75,7 @@ internal partial class TokenHighlightService
                 var cacheKey = (token.ExampleId, token.SegmentationOrder, token.Order);
                 if (!cache.TryGetValue(cacheKey, out var cachedIndices))
                 {
-                    LogMissingCacheExample(token.ExampleId, token.SegmentationOrder, token.Order, text);
+                    LogMissingCacheExample(token.ExampleId, token.SegmentationOrder, token.Order, text, ToString(indices[..count]), token.ExampleText);
                 }
                 else if (!IsSubset(cachedIndices, indices[..count]))
                 {
@@ -147,13 +147,21 @@ internal partial class TokenHighlightService
         return true;
     }
 
+    private static string ToString<T>(ReadOnlySpan<T> span)
+    {
+        var strings = new string[span.Length];
+        for (int i = 0; i < strings.Length; i++)
+            strings[i] = span[i]?.ToString() ?? "";
+        return $"[{string.Join(", ", strings)}]";
+    }
+
     [LoggerMessage(LogLevel.Warning,
     "Example ID {ExampleId} does not contain expected text `{Text}`.")]
     partial void LogMissingSentenceText(int exampleId, string text);
 
     [LoggerMessage(LogLevel.Warning,
-    "Example ID {ExampleId}, segmentation order {SegOrder}, token order {TokenOrder} ({Text}) not found in disambiguation cache.")]
-    partial void LogMissingCacheExample(int exampleId, int segOrder, int tokenOrder, string text);
+    "Token ID {ExampleId}-{SegOrder}-{TokenOrder} ({Text}) missing disambiguation indices: {Indices}\n{Sentence}")]
+    partial void LogMissingCacheExample(int exampleId, int segOrder, int tokenOrder, string text, string indices, string sentence);
 
     [LoggerMessage(LogLevel.Warning,
     "Invalid cached indices for example ID {ExampleId}, segmentation order {SegOrder}, token order {TokenOrder} ({Text}).")]
