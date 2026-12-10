@@ -81,9 +81,19 @@ internal partial class EntryLinkService
         ImmutableArray<int> entryIds;
         if (token.Reading is not null)
         {
-            entryIds = data.BridgeToEntryIds.TryGetValue((token.Headword, token.Reading), out var ids)
-                ? ids
-                : [];
+            if (data.BridgeToEntryIds.TryGetValue((token.Headword, token.Reading), out var ids))
+            {
+                entryIds = ids;
+            }
+            else if (data.ReadingToEntryIds.TryGetValue(token.Reading, out var rIds)
+                && data.KanjiFormToEntryIds.TryGetValue(token.Headword, out var kIds))
+            {
+                entryIds = [.. rIds.Intersect(kIds)];
+            }
+            else
+            {
+                entryIds = [];
+            }
         }
         else if (token.Headword.IsAllKana())
         {
@@ -187,7 +197,7 @@ internal partial class EntryLinkService
     }
 
     [LoggerMessage(LogLevel.Warning,
-    "Token ID {ExampleId}-{SegmentationOrder}-{TokenOrder} {Headword} could not be linked to any entries")]
+    "Token ID {ExampleId}-{SegmentationOrder}-{TokenOrder} {Headword} could not be successfully linked to an entry")]
     partial void LogNoMatches(int exampleId, int segmentationOrder, int tokenOrder, string headword);
 
     [LoggerMessage(LogLevel.Warning,
