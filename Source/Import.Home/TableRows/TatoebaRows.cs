@@ -16,6 +16,37 @@
 
 namespace Jitendex.Import.Home.TableRows;
 
+internal sealed record TatoebaPatchRow
+(
+    int Id,
+    int SequenceId,
+    DateOnly SequenceDate,
+    DateTime CreatedAt,
+    int AuthorId,
+    string AuthorComment,
+    int? PreviousPatchId
+);
+
+internal sealed record TatoebaPatchRevisionRow
+(
+    int PatchId,
+    byte[] JsonDiff
+);
+
+internal sealed record TatoebaPatchApprovalRow
+(
+    int PatchId,
+    int ApproverId,
+    DateTime CreatedAt
+);
+
+internal sealed record TatoebaPatchRecallRow
+(
+    int PatchId,
+    int RecallerId,
+    DateTime CreatedAt
+);
+
 internal sealed record ExampleRow
 (
     int Id

@@ -39,7 +39,7 @@ public sealed class Sequence
     #region Fork Properties
 
     [InverseProperty(nameof(Patch.Sequence))]
-    public List<Patch> Patches { get; init; } = [];
+    public Patch? Patch { get; set; }
 
     #endregion
 }

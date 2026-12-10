@@ -96,9 +96,17 @@ internal static class ServiceProvider
     private static IServiceCollection AddTatoebaServices(this IServiceCollection collection)
         => collection
             // Database Tables
+            .AddTransient<TatoebaPatchTable>()
+            .AddTransient<TatoebaPatchRevisionTable>()
+            .AddTransient<TatoebaPatchApprovalTable>()
+            .AddTransient<TatoebaPatchRecallTable>()
             .AddTransient<ExampleTable>()
             .AddTransient<ExampleFuriganaTable>()
             // Services
+            .AddTransient<TatoebaPatchIndexService>()
+            .AddTransient<TatoebaPatchRevisionService>()
+            .AddTransient<TatoebaPatchApprovalService>()
+            .AddTransient<TatoebaPatchRecallService>()
             .AddTransient<ExampleFuriganaService>()
             .AddTransient<TokenHighlightService>();
 

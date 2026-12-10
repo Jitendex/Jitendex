@@ -15,6 +15,7 @@
 // If not, see <https://www.gnu.org/licenses/>.
 
 using Jitendex.Data.Tatoeba;
+using Jitendex.Data.Tatoeba.Mappers;
 using Jitendex.Import.Tatoeba.TableRows;
 using Jitendex.Import.Tatoeba.Tables;
 using Jitendex.MinimalJsonDiff;
@@ -67,7 +68,7 @@ internal sealed class DocumentDatabase(ILogger<DocumentDatabase> logger, Tatoeba
 
         using var transaction = context.Database.BeginTransaction();
 
-        var aSequences = DtoMapper.LoadSequencesWithoutRevisions(context, sequenceIds);
+        var aSequences = SequenceLoader.LoadSequences(context, sequenceIds);
 
         context.ExecuteDeferForeignKeysPragma();
 
@@ -83,7 +84,7 @@ internal sealed class DocumentDatabase(ILogger<DocumentDatabase> logger, Tatoeba
         SegmentationTable.DeleteItems(context, diff.Deletes.Segmentations.Values);
         ExampleTable.DeleteItems(context, diff.Deletes.Examples.Values);
 
-        var bSequences = DtoMapper.LoadSequencesWithoutRevisions(context, sequenceIds);
+        var bSequences = SequenceLoader.LoadSequences(context, sequenceIds);
         var revisions = new List<RevisionRow>(aSequences.Count);
 
         foreach (var id in sequenceIds)

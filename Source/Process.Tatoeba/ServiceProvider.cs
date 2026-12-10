@@ -18,6 +18,8 @@ using Jitendex.Data.Home;
 using Jitendex.Data.JMdict;
 using Jitendex.Data.Tatoeba;
 using Jitendex.Process.Tatoeba.Services;
+using Jitendex.Process.Tatoeba.Services.Patching;
+using Jitendex.Process.Tatoeba.Services.Patching.Helpers;
 using Jitendex.Process.Tatoeba.Tables;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -37,6 +39,11 @@ internal static class ServiceProvider
 
         // Services
         .AddTransient<DatabaseCopyService>()
+        .AddTransient<TatoebaPatchDateChecker>()
+        .AddTransient<TatoebaPatchRebaser>()
+        .AddTransient<TatoebaPatchGatherer>()
+        .AddTransient<TatoebaRevisionSquasher>()
+        .AddTransient<TatoebaPatchService>()
         .AddTransient<EntryLinkService>()
         .AddTransient<JMdictDataService>()
         .AddTransient<ExampleFuriganaService>()

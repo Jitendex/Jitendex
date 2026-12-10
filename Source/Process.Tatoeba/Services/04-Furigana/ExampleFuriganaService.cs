@@ -87,7 +87,7 @@ internal partial class ExampleFuriganaService
 
         foreach (var text in texts)
         {
-            var furiganaSentence = string.Join(string.Empty, text.BaseTexts);
+            var furiganaSentence = string.Concat(text.BaseTexts);
             if (!string.Equals(text.Text, furiganaSentence, StringComparison.Ordinal))
             {
                 LogDifferentText(text.Id, text.Text, furiganaSentence);

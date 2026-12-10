@@ -16,6 +16,7 @@
 
 using Jitendex.Data.Tatoeba;
 using Jitendex.Process.Tatoeba.Services;
+using Jitendex.Process.Tatoeba.Services.Patching;
 using Microsoft.Extensions.Logging;
 
 namespace Jitendex.Process.Tatoeba;
@@ -25,6 +26,7 @@ internal sealed class Service
     ILogger<Service> logger,
     TatoebaForkContext forkContext,
     DatabaseCopyService databaseCopier,
+    TatoebaPatchService patchService,
     EntryLinkService entryLinkService,
     ExampleFuriganaService furiganaService,
     TokenHighlightService tokenHighlightService
@@ -38,6 +40,9 @@ internal sealed class Service
 
         logger.LogInformation("Copying data from the Tatoeba database file.");
         databaseCopier.CopyDataFromTatoeba();
+
+        logger.LogInformation("Applying custom patches to Tatoeba examples.");
+        patchService.Write();
 
         logger.LogInformation("Linking examples to JMdict entries.");
         entryLinkService.Write();

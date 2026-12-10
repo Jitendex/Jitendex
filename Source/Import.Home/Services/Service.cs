@@ -37,6 +37,10 @@ internal sealed class Service
     JMdictPatchApprovalService jmdictPatchApprovalService,
     JMdictPatchRecallService jmdictPatchRecallService,
     TrademarkService trademarkService,
+    TatoebaPatchIndexService tatoebaPatchService,
+    TatoebaPatchRevisionService tatoebaPatchRevisionService,
+    TatoebaPatchApprovalService tatoebaPatchApprovalService,
+    TatoebaPatchRecallService tatoebaPatchRecallService,
     ExampleFuriganaService exampleFuriganaService,
     TokenHighlightService tokenHighlightService,
     CharacterService characterService,
@@ -82,6 +86,10 @@ internal sealed class Service
         trademarkService,
 
         // 04 Tatoeba
+        tatoebaPatchService,
+        tatoebaPatchRevisionService,
+        tatoebaPatchApprovalService,
+        tatoebaPatchRecallService,
         exampleFuriganaService,
         tokenHighlightService,
 

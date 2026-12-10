@@ -16,6 +16,7 @@
     <ProjectReference Include="..\Data.JMdict\Jitendex.Data.JMdict.csproj" />
     <ProjectReference Include="..\Data.Tatoeba\Jitendex.Data.Tatoeba.csproj" />
     <ProjectReference Include="..\Data.Home\Jitendex.Data.Home.csproj" />
+    <ProjectReference Include="..\Process.Patching\Jitendex.Process.Patching.csproj" />
     <ProjectReference Include="..\..\Libraries\JapaneseTextUtils\Jitendex.JapaneseTextUtils\Jitendex.JapaneseTextUtils.csproj" />
   </ItemGroup>
 </Project>
