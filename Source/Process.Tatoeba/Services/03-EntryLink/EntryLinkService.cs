@@ -148,11 +148,11 @@ internal partial class EntryLinkService
 
         if (token.Reading is not null)
         {
+            // This path is not reachable in practice.
+            // Tokens only have an EntryId OR a Reading, not both.
             match =
-                data.KanjiFormToEntryIds.TryGetValue(token.Headword, out var kIds)
-                && kIds.Contains(entryId)
-                && data.ReadingToEntryIds.TryGetValue(token.Reading, out var rIds)
-                && rIds.Contains(entryId);
+                data.BridgeToEntryIds.TryGetValue((token.Headword, token.Reading), out var ids)
+                && ids.Contains(entryId);
         }
         else if (token.Headword.IsAllKana())
         {
